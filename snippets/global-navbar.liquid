@@ -257,8 +257,100 @@
 
   document.addEventListener('DOMContentLoaded', function() {
     initShippingInsurance();
+    initLocalPickup();
     window.refreshCartDrawer();
   });
+
+  function initLocalPickup() {
+    function updateDeliveryUI(isPickup, syncBackend) {
+      var shipRadio = document.querySelector('input[name="delivery_method"][value="ship"]');
+      var pickupRadio = document.querySelector('input[name="delivery_method"][value="pickup"]');
+      var pickupInfo = document.getElementById('jj-pickup-info');
+      var shipLabel = document.getElementById('jj-option-ship');
+      var pickupLabel = document.getElementById('jj-option-pickup');
+      var insuranceContainer = document.getElementById('shipping-insurance-container');
+      var insuranceToggle = document.getElementById('shipping-insurance-toggle');
+
+      if (shipRadio && pickupRadio) {
+        shipRadio.checked = !isPickup;
+        pickupRadio.checked = isPickup;
+      }
+
+      if (pickupInfo) pickupInfo.style.display = isPickup ? 'block' : 'none';
+      if (insuranceContainer) insuranceContainer.style.display = isPickup ? 'none' : 'flex';
+
+      if (isPickup) {
+        if (pickupLabel) {
+          pickupLabel.style.background = '#222';
+          pickupLabel.style.borderColor = '#c60000';
+          pickupLabel.style.color = '#fff';
+        }
+        if (shipLabel) {
+          shipLabel.style.background = '#161616';
+          shipLabel.style.borderColor = '#222';
+          shipLabel.style.color = 'rgba(255,255,255,0.7)';
+        }
+        // If shipping insurance is currently in cart, remove it automatically for local pickup
+        if (insuranceToggle && insuranceToggle.checked) {
+          insuranceToggle.checked = false;
+          fetch('/cart.js').then(function(r){ return r.json(); }).then(function(cart) {
+            var insItem = (cart.items || []).find(function(i) { return i.variant_id.toString() === INSURANCE_VARIANT_ID; });
+            if (insItem) {
+              fetch('/cart/change.js', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: insItem.key, quantity: 0 })
+              }).then(function() { window.refreshCartDrawer(); });
+            }
+          });
+        }
+      } else {
+        if (shipLabel) {
+          shipLabel.style.background = '#222';
+          shipLabel.style.borderColor = '#444';
+          shipLabel.style.color = '#fff';
+        }
+        if (pickupLabel) {
+          pickupLabel.style.background = '#161616';
+          pickupLabel.style.borderColor = '#222';
+          pickupLabel.style.color = 'rgba(255,255,255,0.7)';
+        }
+      }
+
+      try {
+        sessionStorage.setItem('jj_delivery_method', isPickup ? 'pickup' : 'ship');
+      } catch(e) {}
+
+      if (syncBackend !== false) {
+        var methodVal = isPickup ? 'Local Pickup (NYC Store)' : 'Standard Shipping';
+        fetch('/cart/update.js', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            attributes: {
+              'Delivery Method': methodVal,
+              'Pickup Location': isPickup ? 'NYC Store Archive' : ''
+            },
+            note: isPickup ? 'CUSTOMER SELECTED: NYC Local Pickup' : ''
+          })
+        }).catch(function(){});
+      }
+    }
+
+    document.addEventListener('change', function(e) {
+      if (e.target && e.target.name === 'delivery_method') {
+        updateDeliveryUI(e.target.value === 'pickup', true);
+      }
+    });
+
+    // Restore saved state on load
+    try {
+      var savedMethod = sessionStorage.getItem('jj_delivery_method');
+      if (savedMethod === 'pickup') {
+        updateDeliveryUI(true, false);
+      }
+    } catch(e) {}
+  }
 })();
 </script>
 
