@@ -1780,10 +1780,21 @@
         currentCat = 'bottom';
       }
 
-      fetch('/products.json?limit=250')
+      fetch('/products.json?limit=250&page=1')
         .then(function(res) { return res.json(); })
         .then(function(data) {
           var products = data.products || [];
+          if (products.length >= 250) {
+            return fetch('/products.json?limit=250&page=2')
+              .then(function(r2) { return r2.json(); })
+              .then(function(d2) {
+                return products.concat((d2 && d2.products) ? d2.products : []);
+              })
+              .catch(function() { return products; });
+          }
+          return products;
+        })
+        .then(function(products) {
           
           var tops = [], bottoms = [], shoes = [];
           products.forEach(function(p) {

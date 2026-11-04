@@ -483,6 +483,28 @@
       var hasLoadedSearchCache = false;
       var searchCacheLoading = false;
 
+      function parseSearchAjaxPage(html) {
+        var temp = document.createElement('div');
+        temp.innerHTML = html.trim();
+        var items = temp.querySelectorAll('.collection-item-2');
+        var parsed = [];
+        items.forEach(function(item) {
+          parsed.push({
+            element: item,
+            text: (item.textContent || '').toLowerCase(),
+            meta: (item.querySelector('.jj-search-meta')?.textContent || '').toLowerCase()
+          });
+        });
+        var pagEl = temp.querySelector('#jj-ajax-pagination');
+        var totalPages = 1;
+        if (pagEl && pagEl.getAttribute('data-total-pages')) {
+          totalPages = parseInt(pagEl.getAttribute('data-total-pages'), 10) || 1;
+        } else if (items.length >= 250) {
+          totalPages = 2;
+        }
+        return { items: parsed, totalPages: totalPages };
+      }
+
       function loadSearchCache(callback) {
         if (hasLoadedSearchCache) {
           if (callback) callback();
@@ -499,22 +521,54 @@
         }
         searchCacheLoading = true;
 
-        var url = '/search?view=ajax&type=product&options[prefix]=last&options[unavailable_products]=show&q=*';
-        fetch(url)
+        var baseUrl = '/search?view=ajax&type=product&options[prefix]=last&options[unavailable_products]=show&q=*';
+        fetch(baseUrl + '&page=1')
           .then(function(res) { return res.text(); })
           .then(function(html) {
-            var temp = document.createElement('div');
-            temp.innerHTML = html.trim();
-            var items = temp.querySelectorAll('.collection-item-2');
-            var parsed = [];
-            items.forEach(function(item) {
-              parsed.push({
-                element: item,
-                text: (item.textContent || '').toLowerCase(),
-                meta: (item.querySelector('.jj-search-meta')?.textContent || '').toLowerCase()
+            var firstPage = parseSearchAjaxPage(html);
+            var allItems = firstPage.items;
+            var totalPages = firstPage.totalPages;
+
+            if (totalPages > 1) {
+              var fetches = [];
+              for (var p = 2; p <= totalPages; p++) {
+                fetches.push(
+                  fetch(baseUrl + '&page=' + p)
+                    .then(function(r) { return r.text(); })
+                    .then(function(pageHtml) {
+                      return parseSearchAjaxPage(pageHtml).items;
+                    })
+                    .catch(function(err) {
+                      console.error('Error preloading search page ' + p, err);
+                      return [];
+                    })
+                );
+              }
+              return Promise.all(fetches).then(function(results) {
+                results.forEach(function(pageList) {
+                  allItems = allItems.concat(pageList);
+                });
+                return allItems;
               });
+            } else {
+              return allItems;
+            }
+          })
+          .then(function(allItems) {
+            var seenIds = {};
+            var deduped = [];
+            allItems.forEach(function(item) {
+              var id = item.element.getAttribute('data-id');
+              if (id) {
+                if (!seenIds[id]) {
+                  seenIds[id] = true;
+                  deduped.push(item);
+                }
+              } else {
+                deduped.push(item);
+              }
             });
-            allProductsHTML = parsed;
+            allProductsHTML = deduped;
             hasLoadedSearchCache = true;
             searchCacheLoading = false;
             if (callback) callback();
@@ -534,14 +588,17 @@
 
           // 1. Filter by Brand/Vendor
           if (state.selectedVendor) {
-            var selectedVendorLower = state.selectedVendor.toLowerCase();
+            var selectedVendorLower = state.selectedVendor.toLowerCase().trim();
             filtered = filtered.filter(function(prod) {
               var prodVendor = prod.element.getAttribute('data-vendor') || '';
               if (!prodVendor) {
                 var vendorMatch = prod.meta.split('|')[0] || '';
                 prodVendor = vendorMatch;
               }
-              return prodVendor.toLowerCase() === selectedVendorLower;
+              var pvLower = prodVendor.toLowerCase().trim();
+              return pvLower === selectedVendorLower ||
+                     pvLower.indexOf(selectedVendorLower) !== -1 ||
+                     selectedVendorLower.indexOf(pvLower) !== -1;
             });
           }
 

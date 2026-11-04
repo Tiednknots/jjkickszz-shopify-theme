@@ -1,5 +1,6 @@
 {% layout none %}
 {% paginate search.results by 250 %}
+  <div id="jj-ajax-pagination" data-total-pages="{{ paginate.pages }}" data-current-page="{{ paginate.current_page }}" data-total-items="{{ paginate.items }}" style="display:none;"></div>
   {%- if search.performed and search.results_count > 0 -%}
     {%- for item in search.results -%}
       {%- if item.object_type == 'product' -%}

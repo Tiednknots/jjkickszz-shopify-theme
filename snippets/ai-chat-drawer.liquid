@@ -513,10 +513,22 @@
     function fetchLiveCatalog(callback) {
       if (liveCatalog !== null) { callback(liveCatalog, liveProductsArray); return; }
       var rootPath = (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/';
-      fetch(rootPath + 'products.json?limit=250')
+      fetch(rootPath + 'products.json?limit=250&page=1')
         .then(function(r) { return r.json(); })
         .then(function(data) {
           var products = (data && data.products) ? data.products : [];
+          if (products.length >= 250) {
+            return fetch(rootPath + 'products.json?limit=250&page=2')
+              .then(function(r2) { return r2.json(); })
+              .then(function(data2) {
+                var p2 = (data2 && data2.products) ? data2.products : [];
+                return products.concat(p2);
+              })
+              .catch(function() { return products; });
+          }
+          return products;
+        })
+        .then(function(products) {
           liveProductsArray = products.filter(function(p) {
             if (!p.variants || p.variants.length === 0) return false;
             if (p.handle === 'shipping-insurance' || (p.title || '').includes('Insurance')) return false;
