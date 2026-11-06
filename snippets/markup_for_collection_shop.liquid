@@ -9,7 +9,7 @@
 </style>
 {% paginate collections.all.products by 48 %}
 {% capture listItems %}
-{%- assign sorted_products = collections.all.products | sort: 'created_at' | reverse -%}
+{%- assign sorted_products = collections.all.products -%}
 {%- for item in sorted_products -%}
   {%- if item.handle == 'shipping-insurance' or item.title contains 'Insurance' -%}{%- continue -%}{%- endif -%}
 <div role="listitem" class="collection-item-2 margin w-dyn-item" data-id="{{ item.id }}" data-vendor="{{ item.vendor | escape }}">

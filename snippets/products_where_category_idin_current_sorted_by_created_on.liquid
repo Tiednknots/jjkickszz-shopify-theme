@@ -1,6 +1,6 @@
 {% paginate collection.products by 48 %}
 {% capture listItems %}
-{%- assign sorted_products = collection.products | sort: 'created_at' | reverse -%}
+{%- assign sorted_products = collection.products -%}
 {%- for item in sorted_products -%}
  <div role="listitem" class="collection-item-2 margin w-dyn-item" data-vendor="{{ item.vendor | escape }}">
                     <a href="{{ item.url }}" class="link-block-2 w-inline-block">
