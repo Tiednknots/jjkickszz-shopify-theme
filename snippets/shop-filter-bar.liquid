@@ -2,6 +2,36 @@
      THE VAULT — INLINE SHOP FILTER BAR
      ============================================================ -->
 <style>
+  /* Hide SSR collection grid immediately before filter/sort hydration to prevent flash of original items */
+  .collection-list-2.shop:not(.jj-catalog-ready),
+  .section-5.mobile.shop .jj-pagination-container:not(.jj-catalog-ready) {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    max-height: 0 !important;
+    overflow: hidden !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    margin: 0 !important;
+    pointer-events: none !important;
+  }
+</style>
+<noscript>
+  <style>
+    .collection-list-2.shop,
+    .section-5.mobile.shop .jj-pagination-container {
+      opacity: 1 !important;
+      visibility: visible !important;
+      height: auto !important;
+      max-height: none !important;
+      overflow: visible !important;
+      pointer-events: auto !important;
+    }
+    .jj-collection-skeleton-grid { display: none !important; }
+  </style>
+</noscript>
+<style>
   /*
    * POSITIONING NOTE:
    * .navbar        → fixed top:0,    height:80px  (premium-styles.css.liquid)
@@ -97,25 +127,30 @@
 
   /* ── BRAND TRIGGER ───────────────────────────────────────────── */
   .jj-brand-trigger {
-    background: transparent;
-    border: none;
-    color: rgba(255,255,255,0.65);
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 4px;
+    color: #ffffff;
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 5px;
     cursor: pointer;
-    padding: 0;
+    padding: 5px 10px;
     white-space: nowrap;
-    transition: color 0.2s ease;
+    transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
     font-family: 'Inter', sans-serif;
   }
 
   .jj-brand-trigger:hover,
-  .jj-brand-trigger.active { color: #fff; }
+  .jj-brand-trigger.active {
+    color: #ffffff;
+    background: rgba(255,255,255,0.12);
+    border-color: rgba(255,255,255,0.45);
+  }
 
   .jj-brand-chevron {
     transition: transform 0.2s ease;
@@ -325,12 +360,22 @@
       border: none;
       border-bottom: 1px solid rgba(255,255,255,0.2);
       color: #fff;
-      font-size: 11px;
+      font-size: 16px !important;
       font-family: 'Inter', sans-serif;
       padding: 4px 6px;
       outline: none;
       letter-spacing: 0.04em;
       min-width: 0;
+    }
+
+    .jj-search-desktop-input,
+    .jj-subtle-sort select {
+      font-size: 16px !important;
+    }
+
+    .jj-brand-trigger {
+      font-size: 10px;
+      padding: 4px 8px;
     }
 
     .jj-mobile-search-input:focus { border-bottom-color: #c60000; }
@@ -477,7 +522,7 @@
 
       <!-- Brand slide-down trigger -->
       <button type="button" class="jj-brand-trigger" id="jj-brand-trigger">
-        <span id="jj-brand-label">Brand</span>
+        <span id="jj-brand-label">Browse by Brand</span>
         <svg class="jj-brand-chevron" width="8" height="5" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M1 1L5 5L9 1"/>
         </svg>
@@ -515,6 +560,7 @@
   <!-- Inline Brand Slide-Down Panel (full width, pushes content) -->
   <div class="jj-brand-panel" id="jj-brand-panel">
     <div class="jj-vendor-scroll-row" id="jj-vendor-scroll-row">
+      <button type="button" class="jj-vendor-chip" data-vendor="">All Brands</button>
       {%- for _ven in shop.vendors -%}
         {%- if _ven != blank -%}
           <button type="button" class="jj-vendor-chip" data-vendor="{{ _ven | escape }}">{{ _ven }}</button>
@@ -544,9 +590,27 @@
       var clearBtn      = document.getElementById('jj-clear-filters-btn');
 
       // Cache product grid and existing DOM items FIRST for instant hydration
-      var grid = document.querySelector('.collection-list-2');
+      var grid = document.querySelector('.collection-list-2.shop') || document.querySelector('.collection-list-2');
       var searchTimeout = null;
       var pageSize = 48;
+
+      function revealCatalog() {
+        var skel = document.getElementById('jj-collection-skeleton');
+        if (skel) {
+          skel.classList.add('jj-skeleton-hidden');
+          skel.style.setProperty('display', 'none', 'important');
+          if (skel.parentNode) skel.parentNode.removeChild(skel);
+        }
+        if (grid) grid.classList.add('jj-catalog-ready');
+        var pagEl = document.querySelector('.jj-pagination-container');
+        if (pagEl) pagEl.classList.add('jj-catalog-ready');
+      }
+
+      if (!grid) {
+        revealCatalog();
+      } else {
+        setTimeout(revealCatalog, 3500);
+      }
 
       var state = { query: '', sort: 'random', inStockOnly: false, selectedVendor: '', currentPage: 1 };
 
@@ -750,6 +814,7 @@
         }
 
         renderPagination(state.currentPage, totalPages);
+        revealCatalog();
 
         if (clearBtn) {
           var hasActive = state.selectedVendor || state.inStockOnly || (state.sort !== 'random' && state.sort !== 'default') || state.query;
@@ -803,8 +868,12 @@
 
         var pageParam = baseUrl.indexOf('?') !== -1 ? '&page=' : '?page=';
 
-        fetch(baseUrl + pageParam + '1')
+        var fetchController = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var fetchTimer = fetchController ? setTimeout(function() { fetchController.abort(); }, 4500) : null;
+
+        fetch(baseUrl + pageParam + '1', fetchController ? { signal: fetchController.signal } : undefined)
           .then(function(res) {
+            if (fetchTimer) clearTimeout(fetchTimer);
             if (!res.ok) throw new Error('HTTP ' + res.status);
             return res.text();
           })
@@ -1005,13 +1074,6 @@
         mobileForm.addEventListener('submit', function(e) { e.preventDefault(); });
       }
 
-      // Preload search catalog cache
-      setTimeout(function() {
-        loadSearchCache(function() {
-          applyFilters();
-        });
-      }, 200);
-
       // ── Mobile inline search toggle ────────────────────────────
       function openMobileSearch(e) {
         if (e) { e.preventDefault(); e.stopPropagation(); }
@@ -1068,13 +1130,14 @@
       vendorChips.forEach(function(chip) {
         chip.addEventListener('click', function(e) {
           e.stopPropagation();
-          var v = this.getAttribute('data-vendor');
+          var v = this.getAttribute('data-vendor') || '';
           
           vendorChips.forEach(function(c) { c.classList.remove('selected'); });
 
-          if (state.selectedVendor === v) {
+          if (!v || state.selectedVendor === v) {
             state.selectedVendor = '';
-            if (brandLabel) brandLabel.textContent = 'Brand';
+            if (brandLabel) brandLabel.textContent = 'Browse by Brand';
+            if (!v) this.classList.add('selected');
           } else {
             state.selectedVendor = v;
             this.classList.add('selected');
@@ -1089,6 +1152,7 @@
             params.set('filter.p.vendor', state.selectedVendor);
           } else {
             params.delete('filter.p.vendor');
+            params.delete('vendor');
           }
           params.delete('page');
           var newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + (params.toString() ? "?" + params.toString() : "");
@@ -1158,7 +1222,7 @@
           if (mobileInput) mobileInput.value = '';
           if (instockCB) instockCB.checked = false;
           if (sortSelect) sortSelect.value = 'random';
-          if (brandLabel) brandLabel.textContent = 'Brand';
+          if (brandLabel) brandLabel.textContent = 'Browse by Brand';
 
           vendorChips.forEach(function(c) { c.classList.remove('selected'); });
 
@@ -1191,7 +1255,7 @@
         if (desktopInput) desktopInput.value = q;
         if (mobileInput) mobileInput.value = q;
         if (instockCB) instockCB.checked = i;
-        if (brandLabel) brandLabel.textContent = v || 'Brand';
+        if (brandLabel) brandLabel.textContent = v || 'Browse by Brand';
         vendorChips.forEach(function(c) {
           if ((c.getAttribute('data-vendor') || '').toLowerCase() === v.toLowerCase() && v) {
             c.classList.add('selected');
@@ -1252,6 +1316,7 @@
         applyFilters();
       } catch(e) {
         console.error('Filter init error:', e);
+        revealCatalog();
       }
     }
 

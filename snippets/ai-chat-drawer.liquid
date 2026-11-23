@@ -389,9 +389,14 @@
     color: #ffffff;
     padding: 10px 18px;
     font-family: var(--font-body), 'Inter', sans-serif;
-    font-size: 13px;
+    font-size: 16px;
     outline: none;
     transition: border-color 0.25s ease;
+  }
+  @media (min-width: 992px) {
+    .jj-ai-chat-input {
+      font-size: 13px;
+    }
   }
   .jj-ai-chat-input:focus {
     border-color: rgba(255,255,255,0.3);

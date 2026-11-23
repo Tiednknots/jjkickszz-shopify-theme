@@ -47,8 +47,19 @@
                 gap: 20px;
                 justify-content: center;
                 overflow: visible;
+                touch-action: pan-y !important;
               }
               
+              #block-{{ block.id }} .collection-item-2,
+              #block-{{ block.id }} .collection-item-2:hover,
+              #block-{{ block.id }} .collection-item-2 img,
+              #block-{{ block.id }} .collection-item-2:hover img,
+              #block-{{ block.id }} .collection-item-2 .image-6,
+              #block-{{ block.id }} .collection-item-2:hover .image-6 {
+                transform: none !important;
+                transition: none !important;
+              }
+
               #block-{{ block.id }} .collection-list-2.custom-grid-list .collection-item-2 {
                 flex: 0 0 calc(25% - 15px) !important;
                 width: calc(25% - 15px) !important;
@@ -70,6 +81,8 @@
                   flex-wrap: wrap !important;
                   gap: 16px 12px !important;
                   overflow: visible !important;
+                  touch-action: pan-y !important;
+                  scroll-snap-type: none !important;
                   padding-left: 15px !important;
                   padding-right: 15px !important;
                 }
@@ -77,10 +90,12 @@
                   flex: 0 0 calc(50% - 6px) !important;
                   width: calc(50% - 6px) !important;
                   min-width: 0 !important;
+                  max-width: calc(50% - 6px) !important;
                   margin: 0 !important;
                 }
                 #block-{{ block.id }} .collection-list-2.custom-grid-list.grid-wrap .home-custom-img-wrap {
-                  height: 180px !important;
+                  height: 190px !important;
+                  max-height: 190px !important;
                 }
 
 
@@ -89,14 +104,18 @@
                   display: flex !important;
                   flex-wrap: nowrap !important;
                   overflow-x: auto !important;
-                  gap: 12px !important;
-                  scroll-snap-type: x mandatory !important;
-                  padding: 1rem 15px !important;
+                  overflow-y: hidden !important;
+                  gap: 10px !important;
+                  scroll-snap-type: x proximity !important;
+                  touch-action: pan-x pan-y !important;
+                  padding: 0.75rem 15px !important;
                   -webkit-overflow-scrolling: touch !important;
                 }
                 #block-{{ block.id }} .collection-list-2.custom-grid-list.scroll-1x1 .collection-item-2 {
-                  flex: 0 0 75% !important;
-                  width: auto !important;
+                  flex: 0 0 195px !important;
+                  width: 195px !important;
+                  min-width: 195px !important;
+                  max-width: 195px !important;
                   scroll-snap-align: start !important;
                   margin: 0 !important;
                 }
@@ -107,14 +126,18 @@
                   grid-template-rows: repeat(2, auto) !important;
                   grid-auto-flow: column !important;
                   overflow-x: auto !important;
-                  grid-column-gap: 12px !important;
-                  grid-row-gap: 16px !important;
-                  scroll-snap-type: x mandatory !important;
-                  padding: 1rem 15px !important;
+                  overflow-y: hidden !important;
+                  grid-column-gap: 10px !important;
+                  grid-row-gap: 12px !important;
+                  scroll-snap-type: x proximity !important;
+                  touch-action: pan-x pan-y !important;
+                  padding: 0.75rem 15px !important;
                   -webkit-overflow-scrolling: touch !important;
                 }
                 #block-{{ block.id }} .collection-list-2.custom-grid-list.scroll-2x2 .collection-item-2 {
-                  width: 250px !important;
+                  width: 210px !important;
+                  min-width: 210px !important;
+                  max-width: 210px !important;
                   flex: none !important;
                   scroll-snap-align: start !important;
                   margin: 0 !important;
@@ -134,7 +157,7 @@
 
               <div class="brand-view">
                 <div class="collection-list-wrapper w-dyn-list">
-                  <div role="list" class="collection-list-2 contents-of-scroll home-custom-grid w-dyn-items custom-grid-list {{ block.settings.mobile_layout }}">
+                  <div role="list" class="collection-list-2 {% unless block.settings.mobile_layout == 'grid-wrap' %}contents-of-scroll {% endunless %}home-custom-grid w-dyn-items custom-grid-list {{ block.settings.mobile_layout }}">
                     {%- for item in collection.products limit: block.settings.limit -%}
                       {%- if item.handle == 'shipping-insurance' or item.title contains 'Insurance' -%}{%- continue -%}{%- endif -%}
                       <div role="listitem" class="collection-item-2 w-dyn-item">

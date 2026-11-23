@@ -57,9 +57,30 @@
 }
 {% endschema %}
 
-<section class="home-section">
-  <h1 class="heading">{{ section.settings.heading }}</h1>
-  <div class="brand-view">
+<div class="jj-nd-bg-overlay" aria-hidden="true"></div>
+<div class="jj-nd-inner">
+  <div class="jj-nd-header">
+    <div class="jj-nd-header-left">
+      <h2 class="jj-nd-title">{{ section.settings.heading | default: 'NEW DROPS' }}</h2>
+      <p class="jj-nd-subtitle">Fresh arrivals rotated daily across top brands</p>
+    </div>
+    <div class="jj-nd-header-right">
+      <a href="{{ section.settings.button_link | default: '/pages/shop' }}" class="jj-nd-view-all-link">
+        <span>Shop All</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+      <div class="jj-nd-controls" aria-label="Scroll new drops">
+        <button type="button" class="jj-nd-nav-btn" data-nd-dir="-1" aria-label="Previous drop">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button type="button" class="jj-nd-nav-btn" data-nd-dir="1" aria-label="Next drop">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="jj-nd-stage is-at-start">
     {%- if section.settings.use_auto_grid -%}
       {%- render "products_sorted_by_created_on" -%}
     {%- else -%}
@@ -71,21 +92,157 @@
       {%- endif -%}
     {%- endif -%}
   </div>
-  {% if section.settings.button_text != blank %}
-  <div style="text-align:center;margin-top:2rem;">
-    <a href="{{ section.settings.button_link | default: '/pages/shop' }}" class="button w-button" style="background-color: {{ section.settings.button_bg_color | default: '#ffffff' }} !important; color: {{ section.settings.button_txt_color | default: '#000000' }} !important;">{{ section.settings.button_text }}</a>
+
+  <div class="jj-nd-footer">
+    <div class="jj-nd-progress-row" aria-hidden="true">
+      <div class="jj-nd-progress-track">
+        <div class="jj-nd-progress-bar"></div>
+      </div>
+      <span class="jj-nd-counter" data-nd-counter></span>
+    </div>
+    {% if section.settings.button_text != blank %}
+    <div class="jj-nd-cta-wrap">
+      <a href="{{ section.settings.button_link | default: '/pages/shop' }}" class="jj-nd-cta-btn" style="background-color: {{ section.settings.button_bg_color | default: '#d70000' }} !important; color: {{ section.settings.button_txt_color | default: '#ffffff' }} !important;">{{ section.settings.button_text }}</a>
+    </div>
+    {% endif %}
   </div>
-  {% endif %}
-</section>
-{% comment %}
+</div>
 
-This file has been rewritten to preserve the original behavior.
+<script>
+  (function() {
+    var rootEl = (document.currentScript && document.currentScript.closest('.hero-main-collection')) || document.querySelector('.hero-main-collection');
+    function initNewDropsCarousel(section) {
+      if (!section || section.dataset.ndInit === '1') return;
+      var track = section.querySelector('.jj-nd-track');
+      if (!track) return;
+      section.dataset.ndInit = '1';
 
----
-Changes:
-- from: '{%- render "markup_for_home_collection" with section_collection: custom_col
-    -%}'
-  to: '{%- render "markup_for_home_collection" with section_collection, section_collection:
-    custom_col -%}'
-  position: 1496..1595
-{% endcomment %}
+      var stage = section.querySelector('.jj-nd-stage');
+      var prevBtn = section.querySelector('[data-nd-dir="-1"]');
+      var nextBtn = section.querySelector('[data-nd-dir="1"]');
+      var controls = section.querySelector('.jj-nd-controls');
+      var progressRow = section.querySelector('.jj-nd-progress-row');
+      var progressTrack = section.querySelector('.jj-nd-progress-track');
+      var progressBar = section.querySelector('.jj-nd-progress-bar');
+      var counterEl = section.querySelector('[data-nd-counter]');
+      var cards = track.querySelectorAll('.jj-nd-card');
+      var totalCards = cards.length;
+
+      function getStride() {
+        var card = cards[0];
+        if (!card) return 260;
+        var cs = window.getComputedStyle(track);
+        var gap = parseFloat(cs.columnGap || cs.gap || '16') || 16;
+        return card.offsetWidth + gap;
+      }
+
+      var rafId = null;
+      function updateUi() {
+        rafId = null;
+        var maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+        var atStart = track.scrollLeft <= 6;
+        var atEnd = track.scrollLeft >= maxScroll - 6;
+
+        if (stage) {
+          stage.classList.toggle('is-at-start', atStart);
+          stage.classList.toggle('is-at-end', atEnd);
+        }
+        if (prevBtn) prevBtn.disabled = atStart;
+        if (nextBtn) nextBtn.disabled = atEnd;
+        if (controls) controls.style.opacity = maxScroll <= 2 ? '0.3' : '1';
+        if (progressRow) progressRow.style.display = maxScroll <= 2 ? 'none' : 'flex';
+
+        if (progressTrack && progressBar && maxScroll > 2) {
+          var trackW = progressTrack.clientWidth || 180;
+          var barW = Math.max(40, Math.round((track.clientWidth / track.scrollWidth) * trackW));
+          var ratio = Math.max(0, Math.min(1, track.scrollLeft / maxScroll));
+          progressBar.style.width = barW + 'px';
+          progressBar.style.transform = 'translate3d(' + (ratio * (trackW - barW)) + 'px, 0, 0)';
+        }
+
+        if (counterEl && totalCards > 0) {
+          var stride = getStride();
+          var idx = Math.min(totalCards, Math.max(1, Math.round(track.scrollLeft / stride) + 1));
+          counterEl.textContent = (idx < 10 ? '0' : '') + idx + ' / ' + (totalCards < 10 ? '0' : '') + totalCards;
+        }
+      }
+
+      function scheduleUpdate() {
+        if (!rafId) rafId = window.requestAnimationFrame(updateUi);
+      }
+
+      track.addEventListener('scroll', scheduleUpdate, { passive: true });
+      window.addEventListener('resize', scheduleUpdate, { passive: true });
+
+      function stepScroll(dir) {
+        var stride = getStride();
+        var count = window.innerWidth <= 767 ? 1 : 2;
+        track.scrollBy({ left: dir * stride * count, behavior: 'smooth' });
+      }
+      if (prevBtn) prevBtn.addEventListener('click', function() { stepScroll(-1); });
+      if (nextBtn) nextBtn.addEventListener('click', function() { stepScroll(1); });
+
+      // Mouse-only click-and-drag; touch devices use native compositor scroll-snap & vertical pass-through
+      var isDown = false;
+      var didDrag = false;
+      var startX = 0;
+      var startScroll = 0;
+      var suppressClickUntil = 0;
+
+      track.addEventListener('pointerdown', function(e) {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        isDown = true;
+        didDrag = false;
+        startX = e.clientX;
+        startScroll = track.scrollLeft;
+      });
+
+      window.addEventListener('pointermove', function(e) {
+        if (!isDown || e.pointerType !== 'mouse') return;
+        var dx = e.clientX - startX;
+        if (!didDrag && Math.abs(dx) > 6) {
+          didDrag = true;
+          track.classList.add('is-dragging');
+          track.style.scrollSnapType = 'none';
+        }
+        if (didDrag) {
+          track.scrollLeft = startScroll - dx;
+        }
+      });
+
+      function endMouseDrag(e) {
+        if (!isDown || (e && e.pointerType && e.pointerType !== 'mouse')) return;
+        isDown = false;
+        track.classList.remove('is-dragging');
+        if (didDrag) {
+          suppressClickUntil = Date.now() + 90;
+          var stride = getStride();
+          var target = Math.round(track.scrollLeft / stride) * stride;
+          track.scrollTo({ left: target, behavior: 'smooth' });
+          setTimeout(function() { track.style.scrollSnapType = ''; }, 320);
+        }
+      }
+
+      window.addEventListener('pointerup', endMouseDrag);
+      window.addEventListener('pointercancel', endMouseDrag);
+
+      track.addEventListener('click', function(e) {
+        if (Date.now() < suppressClickUntil) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+
+      updateUi();
+      window.addEventListener('load', scheduleUpdate);
+    }
+
+    window.initNewDropsCarousel = initNewDropsCarousel;
+    initNewDropsCarousel(rootEl);
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function() {
+        initNewDropsCarousel(document.querySelector('.hero-main-collection'));
+      });
+    }
+  })();
+</script>

@@ -67,7 +67,6 @@
       },
       "home_shop_by_brand": {
         "type": "home-shop-by-brand",
-        "disabled": true,
         "settings": {
           "heading": "SHOP BY BRAND",
           "gradient_color_1": "#000000",

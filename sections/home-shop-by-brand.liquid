@@ -19,9 +19,10 @@
     overflow-x: auto !important;
     overflow-y: hidden !important;
     -webkit-overflow-scrolling: touch !important;
-    touch-action: pan-x !important;
+    touch-action: pan-x pan-y !important;
+    overscroll-behavior-x: contain;
     width: 100% !important;
-    scroll-snap-type: x mandatory !important;
+    scroll-snap-type: x proximity !important;
     padding: 0 4rem 1.5rem !important;
     gap: 20px !important;
     box-sizing: border-box !important;
@@ -113,8 +114,10 @@
     transition: transform 0.4s ease !important;
   }
 
-  .jj-brand-card-link:hover .jj-brand-card-img {
-    transform: scale(1.05) !important;
+  @media (hover: hover) and (pointer: fine) {
+    .jj-brand-card-link:hover .jj-brand-card-img {
+      transform: scale(1.05) !important;
+    }
   }
 
   #brand-section-{{ section.id }} .jj-brand-card-overlay {

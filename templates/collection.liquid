@@ -65,6 +65,16 @@
         <section class="section-5 mobile shop">
           <div class="div-block-8">
             <div class="brand-view">
+              <div id="jj-collection-skeleton" class="jj-collection-skeleton-grid" aria-hidden="true">
+                {%- for i in (1..12) -%}
+                  <div class="jj-skeleton-card">
+                    <div class="jj-skeleton-thumb"></div>
+                    <div class="jj-skeleton-line short"></div>
+                    <div class="jj-skeleton-line medium"></div>
+                    <div class="jj-skeleton-line price"></div>
+                  </div>
+                {%- endfor -%}
+              </div>
               {%- if settings.collection_categories_template != blank -%}{%- render "markup_for_collection_categories_template" -%}{%- else -%}{%- render "products_where_category_idin_current_sorted_by_created_on" -%}{%- endif -%}
             </div>
           </div>
@@ -190,6 +200,7 @@
         });
       } catch(e) {}
     }
+  }
   // --- 5. OBSERVER LOGIC ---
   function initObserver() {
     const observer = new MutationObserver((mutations) => {

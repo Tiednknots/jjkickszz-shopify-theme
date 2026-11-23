@@ -1,4 +1,4 @@
-{%- paginate collections.all.products by 50 -%}
+{%- paginate collections.all.products by 250 -%}
   {%- assign in_stock_handles_str = "" -%}
   {%- for prod in collections.all.products -%}
     {%- if prod.available -%}
@@ -11,17 +11,54 @@
     {%- endif -%}
   {%- endfor -%}
   {%- assign in_stock_handles = in_stock_handles_str | split: "," -%}
-{%- endpaginate -%}
+  {%- assign in_stock_count = in_stock_handles.size -%}
 
-{%- assign in_stock_count = in_stock_handles.size -%}
-{%- if in_stock_count > 0 -%}
-  {%- assign date_seed = "now" | date: "%d%m%Y" | plus: 0 -%}
-  {%- assign random_index = date_seed | modulo: in_stock_count -%}
-  {%- assign featured_handle = in_stock_handles[random_index] -%}
-  {%- assign featured_product = all_products[featured_handle] -%}
-{%- else -%}
-  {%- assign featured_product = all_products[section.settings.product] -%}
-{%- endif -%}
+  {%- assign featured_product = nil -%}
+  {%- if in_stock_count > 0 -%}
+    {%- assign year_day_seed = "now" | date: "%Y%j" | plus: 0 -%}
+    {%- assign mixed_seed = year_day_seed | times: 2654435761 -%}
+    {%- assign random_index = mixed_seed | modulo: in_stock_count -%}
+    {%- assign featured_handle = in_stock_handles[random_index] -%}
+    {%- for prod in collections.all.products -%}
+      {%- if prod.handle == featured_handle -%}
+        {%- assign featured_product = prod -%}
+        {%- break -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+  {%- if featured_product == blank and section.settings.product != blank -%}
+    {%- assign featured_product = all_products[section.settings.product] -%}
+  {%- endif -%}
+
+  {%- capture featured_pool_json -%}[
+    {%- assign _first_pool_item = true -%}
+    {%- for prod in collections.all.products -%}
+      {%- if prod.available -%}
+        {%- if prod.handle == 'shipping-insurance' or prod.title contains 'Insurance' -%}{%- continue -%}{%- endif -%}
+        {%- unless _first_pool_item -%},{%- endunless -%}
+        {%- assign _first_pool_item = false -%}
+        {%- assign _prod_sizes = "" -%}
+        {%- for option in prod.options_with_values -%}
+          {%- assign opt_name_down = option.name | downcase -%}
+          {%- if opt_name_down contains 'size' -%}
+            {%- assign _prod_sizes = option.values | json -%}
+            {%- break -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- if _prod_sizes == "" -%}{%- assign _prod_sizes = "[]" -%}{%- endif -%}
+        {
+          "handle": {{ prod.handle | json }},
+          "title": {{ prod.title | json }},
+          "vendor": {{ prod.vendor | json }},
+          "price": {{ prod.price | money | json }},
+          "url": {{ prod.url | json }},
+          "image": {{ prod.featured_image | img_url: '1024x' | json }},
+          "sizes": {{ _prod_sizes }}
+        }
+      {%- endif -%}
+    {%- endfor -%}
+  ]{%- endcapture -%}
+{%- endpaginate -%}
 
 <style>
   #feat-prod-{{ section.id }} {
@@ -152,9 +189,11 @@
     margin: 0;
   }
 
-  .feat-btn-{{ section.id }}:hover {
-    transform: scale(1.04);
-    box-shadow: 0 0 15px rgba(198,0,0,0.3);
+  @media (hover: hover) and (pointer: fine) {
+    .feat-btn-{{ section.id }}:hover {
+      transform: scale(1.04);
+      box-shadow: 0 0 15px rgba(198,0,0,0.3);
+    }
   }
 
   @media (max-width: 767px) {
@@ -185,24 +224,24 @@
   <div class="feat-prod-wrapper-{{ section.id }}">
     {%- if featured_product != blank -%}
       <div class="feat-prod-image-col-{{ section.id }}">
-        <a href="{{ featured_product.url }}">
-          <img src="{{ featured_product.featured_image | img_url: '1024x' }}" alt="{{ featured_product.title | escape }}" loading="lazy">
+        <a href="{{ featured_product.url }}" id="jj-feat-link-img-{{ section.id }}">
+          <img src="{{ featured_product.featured_image | img_url: '1024x' }}" alt="{{ featured_product.title | escape }}" loading="lazy" id="jj-feat-img-{{ section.id }}">
         </a>
       </div>
 
       <div class="feat-prod-info-col-{{ section.id }}">
         <div class="feat-tag-{{ section.id }}">{{ section.settings.subheading | default: 'Featured Release' }}</div>
-        <div class="feat-vendor-{{ section.id }}">{{ featured_product.vendor }}</div>
-        <h2 class="feat-title-{{ section.id }}">{{ featured_product.title }}</h2>
-        <div class="feat-price-{{ section.id }}">{{ featured_product.price | money }}</div>
+        <div class="feat-vendor-{{ section.id }}" id="jj-feat-vendor-{{ section.id }}">{{ featured_product.vendor }}</div>
+        <h2 class="feat-title-{{ section.id }}" id="jj-feat-title-{{ section.id }}">{{ featured_product.title }}</h2>
+        <div class="feat-price-{{ section.id }}" id="jj-feat-price-{{ section.id }}">{{ featured_product.price | money }}</div>
 
         {%- assign has_sizes = false -%}
         {%- for option in featured_product.options_with_values -%}
           {%- assign opt_name_down = option.name | downcase -%}
           {%- if opt_name_down contains 'size' -%}
             {%- assign has_sizes = true -%}
-            <div class="feat-sizes-label-{{ section.id }}">Available Sizes:</div>
-            <div class="feat-sizes-wrap-{{ section.id }}">
+            <div class="feat-sizes-label-{{ section.id }}" id="jj-feat-sizes-label-{{ section.id }}">Available Sizes:</div>
+            <div class="feat-sizes-wrap-{{ section.id }}" id="jj-feat-sizes-wrap-{{ section.id }}">
               {%- for value in option.values -%}
                 <div class="feat-size-pill-{{ section.id }} sizes-variants">{{ value }}</div>
               {%- endfor -%}
@@ -211,11 +250,12 @@
         {%- endfor -%}
 
         {%- if has_sizes == false -%}
-          <!-- Space divider -->
-          <div style="height: 1.5rem;"></div>
+          <div class="feat-sizes-label-{{ section.id }}" id="jj-feat-sizes-label-{{ section.id }}" style="display:none;">Available Sizes:</div>
+          <div class="feat-sizes-wrap-{{ section.id }}" id="jj-feat-sizes-wrap-{{ section.id }}" style="display:none;"></div>
+          <div id="jj-feat-sizes-spacer-{{ section.id }}" style="height: 1.5rem;"></div>
         {%- endif -%}
 
-        <a href="{{ featured_product.url }}" class="feat-btn-{{ section.id }}">{{ section.settings.button_text | default: 'View Product Details' }}</a>
+        <a href="{{ featured_product.url }}" class="feat-btn-{{ section.id }}" id="jj-feat-btn-{{ section.id }}">{{ section.settings.button_text | default: 'View Product Details' }}</a>
       </div>
     {%- else -%}
       <!-- Placeholder state -->
@@ -227,6 +267,81 @@
     {%- endif -%}
   </div>
 </div>
+
+<script type="application/json" id="jj-featured-pool-{{ section.id }}">{{ featured_pool_json }}</script>
+<script>
+(function() {
+  try {
+    var poolEl = document.getElementById('jj-featured-pool-{{ section.id }}');
+    if (!poolEl) return;
+    var pool = JSON.parse(poolEl.textContent || '[]');
+    if (!Array.isArray(pool) || pool.length === 0) return;
+
+    var now = new Date();
+    var daySeed = (now.getFullYear() * 10000) + ((now.getMonth() + 1) * 100) + now.getDate();
+
+    // Mulberry32 hash so consecutive calendar days jump across the catalog cleanly
+    var t = (daySeed + 0x6D2B79F5) | 0;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    var rand = ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    var idx = Math.floor(rand * pool.length);
+    var picked = pool[idx];
+    if (!picked) return;
+
+    var imgLink = document.getElementById('jj-feat-link-img-{{ section.id }}');
+    var imgEl = document.getElementById('jj-feat-img-{{ section.id }}');
+    var vendorEl = document.getElementById('jj-feat-vendor-{{ section.id }}');
+    var titleEl = document.getElementById('jj-feat-title-{{ section.id }}');
+    var priceEl = document.getElementById('jj-feat-price-{{ section.id }}');
+    var sizesLabelEl = document.getElementById('jj-feat-sizes-label-{{ section.id }}');
+    var sizesWrapEl = document.getElementById('jj-feat-sizes-wrap-{{ section.id }}');
+    var spacerEl = document.getElementById('jj-feat-sizes-spacer-{{ section.id }}');
+    var btnEl = document.getElementById('jj-feat-btn-{{ section.id }}');
+
+    if (imgLink && picked.url) imgLink.href = picked.url;
+    if (btnEl && picked.url) btnEl.href = picked.url;
+    if (imgEl && picked.image) {
+      imgEl.src = picked.image;
+      imgEl.alt = picked.title || '';
+    }
+    if (vendorEl) vendorEl.textContent = picked.vendor || '';
+    if (titleEl) titleEl.textContent = picked.title || '';
+    if (priceEl) priceEl.textContent = picked.price || '';
+
+    function formatSize(val) {
+      var txt = String(val || '').trim().toUpperCase();
+      if (txt === 'SMALL') return 'S';
+      if (txt === 'MEDIUM') return 'M';
+      if (txt === 'LARGE') return 'L';
+      if (txt === 'XLARGE' || txt === 'X-LARGE') return 'XL';
+      if (txt === 'XXLARGE' || txt === 'XX-LARGE' || txt === '2XL' || txt === 'XX LARGE') return 'XXL';
+      if (txt === 'XXXLARGE' || txt === 'XXX-LARGE' || txt === '3XL' || txt === 'XXX LARGE') return '3XL';
+      if (txt === 'ONE SIZE' || txt === 'ONESIZE') return 'O/S';
+      return val;
+    }
+
+    if (sizesWrapEl && sizesLabelEl) {
+      if (Array.isArray(picked.sizes) && picked.sizes.length > 0) {
+        sizesLabelEl.style.display = '';
+        sizesWrapEl.style.display = '';
+        if (spacerEl) spacerEl.style.display = 'none';
+        sizesWrapEl.innerHTML = '';
+        picked.sizes.forEach(function(sz) {
+          var pill = document.createElement('div');
+          pill.className = 'feat-size-pill-{{ section.id }} sizes-variants';
+          pill.textContent = formatSize(sz);
+          sizesWrapEl.appendChild(pill);
+        });
+      } else {
+        sizesLabelEl.style.display = 'none';
+        sizesWrapEl.style.display = 'none';
+        if (spacerEl) spacerEl.style.display = 'block';
+      }
+    }
+  } catch (e) {}
+})();
+</script>
 
 {% schema %}
 {

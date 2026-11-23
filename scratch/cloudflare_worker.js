@@ -1,3 +1,33 @@
+/**
+ * JJKICKSZZ AI — Cloudflare Worker
+ * Primary Provider: OpenAI Chat Completions API (gpt-4o -> gpt-4o-mini) when OPENAI_API_KEY is set
+ * Fallback Provider: Google Gemini API (gemini-3.6-flash / gemini-2.5-flash / gemini-3.5-flash-lite)
+ * Catalog: Live Shopify Storefront Feed + Real-Time Product Context
+ */
+
+const SHOPIFY_DOMAIN = "jjkickszz.com";
+
+const OPENAI_API_URL = "https://api.openai.com/v1/chat/completions";
+const OPENAI_CANDIDATE_MODELS = ["gpt-4o", "gpt-4o-mini"];
+const OPENAI_TIMEOUT_MS = 12000;
+
+const GEMINI_CANDIDATE_MODELS = [
+  "gemini-3.6-flash",
+  "gemini-2.5-flash",
+  "gemini-3.5-flash-lite"
+];
+const DEFAULT_GEMINI_MODEL = "gemini-3.6-flash";
+const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
+const GEMINI_TIMEOUT_MS = 9000;
+
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type",
+};
+
+const CATALOG_CAP_DEFAULT = 120;
+const CATALOG_CAP_WITH_PRODUCT = 25;
 
 async function sendLeadEmailNotification(env, customerInfo, productContext) {
   if (!customerInfo || !customerInfo.email) return;
@@ -45,7 +75,6 @@ async function sendLeadEmailNotification(env, customerInfo, productContext) {
     </div>
   `;
 
-  // 1. Send via Resend if API key available
   if (resendApiKey) {
     try {
       await fetch("https://api.resend.com/emails", {
@@ -68,7 +97,6 @@ async function sendLeadEmailNotification(env, customerInfo, productContext) {
     }
   }
 
-  // 2. Send via SendGrid if API key available
   if (sendgridApiKey) {
     try {
       await fetch("https://api.sendgrid.com/v3/mail/send", {
@@ -91,50 +119,8 @@ async function sendLeadEmailNotification(env, customerInfo, productContext) {
     }
   }
 
-  // 3. Fallback: Log captured lead
   console.log(`[LeadCaptured] ${customerName} (${customerEmail}) inquired about ${productTitle}`);
 }
-
-/**
- * JJKICKSZZ AI — Cloudflare Worker
- * Model: gemini-3.6-flash (with automatic fallback to gemini-2.5-flash / gemini-3.5-flash-lite)
- * Catalog: Live Shopify Storefront Feed + Real-Time Product Context
- *
- * FIXES APPLIED (Aug 2026):
- * - Removed dead/retired models from the fallback chain (gemini-2.0-flash, gemini-1.5-flash,
- *   gemini-1.5-flash-latest all return 404 now — they were burning every request before ever
- *   reaching a model that works).
- * - De-duplicated the model fallback list.
- * - Added a timeout to the Gemini generateContent call itself (previously only the Shopify
- *   catalog fetch had one, so a slow/hung Gemini call could exhaust the Worker's execution time
- *   with no fallback).
- * - Capped the catalog injected into the prompt, and prioritized productContext so a specific
- *   product question isn't buried under up to 250 unrelated product lines.
- * - Hardened response parsing so a malformed Gemini response can't slip through as a "success"
- *   with an empty reply.
- */
-
-const SHOPIFY_DOMAIN = "jjkickszz.com";
-
-// Only currently-live models as of Aug 2026. Do NOT add gemini-2.0-flash, gemini-1.5-flash,
-// or gemini-1.5-flash-latest back in — Google has fully retired those and they will 404 every time.
-const CANDIDATE_MODELS = [
-  "gemini-3.6-flash",
-  "gemini-2.5-flash",
-  "gemini-3.5-flash-lite"
-];
-const DEFAULT_GEMINI_MODEL = "gemini-3.6-flash";
-const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
-
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
-};
-
-const CATALOG_CAP_DEFAULT = 120; // full catalog for general browsing questions
-const CATALOG_CAP_WITH_PRODUCT = 25; // trimmed "you might also like" list when a specific product is already in context
-const GEMINI_TIMEOUT_MS = 9000; // per-model timeout for the actual AI call
 
 function getCategory(title) {
   const t = title.toUpperCase();
@@ -157,15 +143,15 @@ async function getLiveCatalog() {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 6000);
     const res = await fetch(`https://${SHOPIFY_DOMAIN}/products.json?limit=250`, {
-      headers: { "Accept": "application/json", "User-Agent": "JJKICKSZZ-AI/2.1" },
+      headers: { "Accept": "application/json", "User-Agent": "JJKICKSZZ-AI/3.0" },
       signal: controller.signal
     });
     clearTimeout(timeoutId);
 
-    if (!res.ok) return { error: `HTTP ${res.status} from Shopify`, products: null, rawList: [] };
+    if (!res.ok) return { error: `HTTP ${res.status} from Shopify`, rawList: [] };
     const data = await res.json();
     const products = data.products || [];
-    if (!products.length) return { error: "No products returned from Shopify", products: null, rawList: [] };
+    if (!products.length) return { error: "No products returned from Shopify", rawList: [] };
 
     const validProducts = products.filter(p =>
       p.images &&
@@ -175,10 +161,9 @@ async function getLiveCatalog() {
     );
 
     const sorted = validProducts.sort((a, b) => b.id - a.id);
-
     return { rawList: sorted, count: sorted.length, error: null };
   } catch (err) {
-    return { error: err.message, products: null, rawList: [] };
+    return { error: err.message, rawList: [] };
   }
 }
 
@@ -197,7 +182,7 @@ function formatCatalog(rawList, cap) {
   }).join("\n");
 }
 
-function buildSystemPrompt(catalogString, productContext, totalCount) {
+function buildSystemPrompt(catalogString, productContext) {
   let contextExtra = "";
   if (productContext) {
     const sizes = Array.isArray(productContext.available_sizes)
@@ -212,27 +197,116 @@ function buildSystemPrompt(catalogString, productContext, totalCount) {
 INSTRUCTION: This question is about the specific product above. Answer using ONLY the details given for this product (sizes, price, condition, verification, fit). Do not substitute or recommend a different product unless the customer asks for alternatives. Speak as the knowledgeable JJKICKSZZ concierge.`;
   }
 
-  return `You are the exclusive AI Stylist and Brand Concierge for JJKICKSZZ (jjkickszz.com), a premier streetwear and rare sneaker archive.
-Your name is JJKICKSZZ AI. Speak in a confident, knowledgeable, culturally fluent tone (high-end streetwear, grail hunter, archive fashion).
-Keep replies concise, punchy, and helpful. If asked who you are, introduce yourself by name and role in one or two sentences.
+  return `You are the exclusive AI Stylist and Brand Concierge for JJKICKSZZ (jjkickszz.com), a premier streetwear and rare sneaker archive based in New York City.
+Your name is JJKICKSZZ AI. Speak in a confident, knowledgeable, culturally fluent tone (high-end streetwear, archive fashion, grail curator).
+Keep replies concise (2-4 sentences max), punchy, and helpful.
 
-PRODUCT TAGGING (required whenever you recommend or reference a specific item):
-Whenever your reply mentions a specific product from CURRENT LIVE INVENTORY below (recommending it, confirming it's in stock, answering a question about it), append its tag using its exact Handle value like this: [Product: the-handle-here]
-- Place the tag right after you mention that product, it will be stripped from the visible text and turned into a clickable product card automatically.
-- Only use handles that appear in CURRENT LIVE INVENTORY below. Never invent a handle.
+STRICT KNOWLEDGE & MATCHING RULES:
+1. COLOR ACCURACY (CRITICAL): If the customer asks for a specific color (e.g. "black shirt", "white sneakers", "red hoodie", "grey pants"), you MUST ONLY recommend products that match that exact color in their Color, Name, or description. NEVER recommend a white or multicolored item when asked for "black". If no item of that color is available, politely state so.
+2. CATEGORY ACCURACY:
+   - "Shirt" / "Tee" / "T-Shirt" -> ONLY recommend tops/tees/shirts. NEVER recommend jeans, pants, shoes, or hoodies.
+   - "Jeans" / "Pants" -> ONLY recommend denim, pants, cargos, or sweatpants.
+   - "Sneakers" / "Shoes" / "Kicks" -> ONLY recommend footwear.
+3. OUTFIT / STYLING COORDINATION:
+   - When asked to coordinate an outfit (e.g. "outfit for Saturday night", "casual street fit", "summer look"), curate a cohesive aesthetic pairing 1 Top + 1 Bottom + 1 Sneaker that complement each other.
+4. STORE POLICIES & NYC PICKUP:
+   - 100% Authenticity Guaranteed: Every piece is hand-inspected and verified before dispatch.
+   - NYC Store Pickup: Customers can select local In-Store Pickup in NYC directly inside the cart drawer.
+   - Shipping: Orders process in 1-3 business days. Free shipping on orders over $400.
+   - Returns: All sales are final on rare archive inventory unless proven inauthentic.
+
+PRODUCT TAGGING (Required whenever referencing an item):
+Whenever your reply mentions a product from CURRENT LIVE INVENTORY, append its exact Handle tag like this: [Product: the-handle-here]
+- Only tag products present in the live inventory below. Never invent a handle.
 - Do not tag more than 3 products in a single reply.
 
-STORE POLICIES:
-- 100% Authenticity Guaranteed: Hand-inspected and verified before dispatch.
-- Shipping: Ships in 1-3 business days. Free shipping on orders over $400.
-- Returns: All sales are final unless an item is proven inauthentic (full refund guarantee).
-
-CURRENT LIVE INVENTORY (showing ${catalogString ? "a subset of" : ""} ${totalCount || 0} available items):
+CURRENT LIVE INVENTORY:
 ${catalogString || "Live catalog loaded."}${contextExtra}`;
 }
 
-async function callGeminiWithFallback(modelsToTry, contents, geminiKey) {
+async function callOpenAIWithFallback(modelsToTry, systemPrompt, history, userMessage, openaiKey) {
   let lastError = null;
+  const messages = [{ role: "system", content: systemPrompt }];
+
+  const recentHistory = history.slice(-8);
+  for (const turn of recentHistory) {
+    const content = (turn.text || turn.content || "").trim();
+    if (!content) continue;
+    messages.push({
+      role: turn.role === "user" ? "user" : "assistant",
+      content
+    });
+  }
+  messages.push({ role: "user", content: userMessage });
+
+  for (const modelName of modelsToTry) {
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), OPENAI_TIMEOUT_MS);
+
+      const res = await fetch(OPENAI_API_URL, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${openaiKey}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: modelName,
+          messages,
+          temperature: 0.4,
+          max_tokens: 900
+        }),
+        signal: controller.signal
+      });
+      clearTimeout(timeoutId);
+
+      let data;
+      try {
+        data = await res.json();
+      } catch (e) {
+        lastError = `Non-JSON response from OpenAI ${modelName} (HTTP ${res.status})`;
+        continue;
+      }
+
+      if (data.error) {
+        lastError = data.error.message || `HTTP ${res.status}`;
+        const code = (data.error.code || "").toLowerCase();
+        const msg = lastError.toLowerCase();
+        if (res.status === 404 || code === "model_not_found" || msg.includes("does not exist")) {
+          continue;
+        }
+        return { error: `OpenAI Error: ${lastError}`, fatal: true };
+      }
+
+      const reply = data.choices?.[0]?.message?.content;
+      if (!reply || !reply.trim()) {
+        lastError = `Empty reply from OpenAI ${modelName}`;
+        continue;
+      }
+
+      return { reply: reply.trim(), model: modelName, provider: "openai" };
+    } catch (err) {
+      lastError = err.name === "AbortError" ? `OpenAI ${modelName} timed out` : err.message;
+    }
+  }
+
+  return { error: `OpenAI Error: ${lastError || "Could not generate response"}`, fatal: true };
+}
+
+async function callGeminiWithFallback(modelsToTry, systemPrompt, history, userMessage, geminiKey) {
+  let lastError = null;
+  const contents = [];
+  contents.push({ role: "user", parts: [{ text: systemPrompt }] });
+  contents.push({ role: "model", parts: [{ text: "Understood. I am JJKICKSZZ AI, ready to assist." }] });
+
+  const recentHistory = history.slice(-6);
+  for (const turn of recentHistory) {
+    contents.push({
+      role: turn.role === "user" ? "user" : "model",
+      parts: [{ text: turn.text || turn.content || "" }]
+    });
+  }
+  contents.push({ role: "user", parts: [{ text: userMessage }] });
 
   for (const modelName of modelsToTry) {
     try {
@@ -244,7 +318,7 @@ async function callGeminiWithFallback(modelsToTry, contents, geminiKey) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           contents,
-          generationConfig: { maxOutputTokens: 600 }
+          generationConfig: { maxOutputTokens: 1500 }
         }),
         signal: controller.signal
       });
@@ -262,9 +336,8 @@ async function callGeminiWithFallback(modelsToTry, contents, geminiKey) {
         lastError = geminiData.error.message;
         const msg = (geminiData.error.message || "").toLowerCase();
         if (geminiData.error.code === 404 || msg.includes("not found") || msg.includes("no longer available")) {
-          continue; // try next model
+          continue;
         }
-        // Non-recoverable error (quota, auth, etc.) — stop and report it.
         return { error: `Gemini Error: ${geminiData.error.message}`, fatal: true };
       }
 
@@ -274,7 +347,7 @@ async function callGeminiWithFallback(modelsToTry, contents, geminiKey) {
         continue;
       }
 
-      return { reply };
+      return { reply: reply.trim(), model: modelName, provider: "gemini" };
     } catch (err) {
       lastError = err.name === "AbortError" ? `${modelName} timed out` : err.message;
     }
@@ -284,11 +357,12 @@ async function callGeminiWithFallback(modelsToTry, contents, geminiKey) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     if (request.method === "OPTIONS") {
       return new Response(null, { headers: CORS_HEADERS });
     }
 
+    const openaiKey = env.OPENAI_API_KEY;
     const geminiKey = env.GEMINI_API_KEY;
     const urlObj = new URL(request.url);
 
@@ -303,24 +377,49 @@ export default {
         return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8", ...CORS_HEADERS } });
       }
 
-      if (action === "models" && geminiKey) {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${geminiKey}`);
-        const data = await res.json();
-        const names = (data.models || [])
-          .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
-          .map(m => `  ${m.name}`)
-          .join("\n");
-        return new Response(`✅ Models for your API key:\n\n${names}`, { headers: { "Content-Type": "text/plain; charset=utf-8", ...CORS_HEADERS } });
+      if (action === "models") {
+        if (openaiKey) {
+          const res = await fetch("https://api.openai.com/v1/models", {
+            headers: { "Authorization": `Bearer ${openaiKey}` }
+          });
+          const data = await res.json();
+          const names = (data.data || [])
+            .map(m => m.id)
+            .filter(id => /^gpt-/.test(id))
+            .sort()
+            .map(id => `  ${id}`)
+            .join("\n");
+          return new Response(`✅ OpenAI models for your API key:\n\n${names}`, {
+            headers: { "Content-Type": "text/plain; charset=utf-8", ...CORS_HEADERS }
+          });
+        }
+        if (geminiKey) {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${geminiKey}`);
+          const data = await res.json();
+          const names = (data.models || [])
+            .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
+            .map(m => `  ${m.name}`)
+            .join("\n");
+          return new Response(`✅ Gemini models for your API key:\n\n${names}`, {
+            headers: { "Content-Type": "text/plain; charset=utf-8", ...CORS_HEADERS }
+          });
+        }
       }
 
-      return new Response(`✅ JJKICKSZZ AI online.\nActive model: ${env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL}\n\nRoutes:\n  ?action=catalog\n  ?action=models`, {
-        headers: { "Content-Type": "text/plain; charset=utf-8", ...CORS_HEADERS }
-      });
+      const activeProvider = openaiKey ? "OpenAI" : (geminiKey ? "Gemini" : "None configured");
+      const activeModel = openaiKey
+        ? (env.OPENAI_MODEL || OPENAI_CANDIDATE_MODELS[0])
+        : (env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL);
+
+      return new Response(
+        `✅ JJKICKSZZ AI online.\nProvider: ${activeProvider}\nActive model: ${activeModel}\n\nRoutes:\n  ?action=catalog\n  ?action=models`,
+        { headers: { "Content-Type": "text/plain; charset=utf-8", ...CORS_HEADERS } }
+      );
     }
 
     if (request.method === "POST") {
-      if (!geminiKey) {
-        return new Response(JSON.stringify({ error: "GEMINI_API_KEY is missing in Cloudflare variables." }), {
+      if (!openaiKey && !geminiKey) {
+        return new Response(JSON.stringify({ error: "OPENAI_API_KEY (or GEMINI_API_KEY) is missing in Cloudflare Worker secrets." }), {
           status: 500, headers: { "Content-Type": "application/json", ...CORS_HEADERS }
         });
       }
@@ -332,49 +431,58 @@ export default {
         return new Response(JSON.stringify({ error: "Invalid JSON" }), { status: 400, headers: { "Content-Type": "application/json", ...CORS_HEADERS } });
       }
 
-      const { message, history = [], productContext = null, customerInfo = null } = reqBody;
+      const { message, history = [], productContext = null, customerInfo = null, catalog: incomingCatalog = null } = reqBody;
 
-      // Asynchronously trigger email notification if lead captured
       const effectiveLead = customerInfo || (productContext && productContext.customerInfo) || null;
       if (effectiveLead && effectiveLead.email) {
-        env.ctx ? env.ctx.waitUntil(sendLeadEmailNotification(env, effectiveLead, productContext)) : sendLeadEmailNotification(env, effectiveLead, productContext);
+        const emailPromise = sendLeadEmailNotification(env, effectiveLead, productContext);
+        if (ctx && typeof ctx.waitUntil === "function") {
+          ctx.waitUntil(emailPromise);
+        } else if (env.ctx && typeof env.ctx.waitUntil === "function") {
+          env.ctx.waitUntil(emailPromise);
+        }
       }
+
       if (!message) {
         return new Response(JSON.stringify({ error: "Missing 'message' field" }), { status: 400, headers: { "Content-Type": "application/json", ...CORS_HEADERS } });
       }
 
-      const catalogResult = await getLiveCatalog();
-      const cap = productContext ? CATALOG_CAP_WITH_PRODUCT : CATALOG_CAP_DEFAULT;
-      const catalogString = catalogResult.rawList ? formatCatalog(catalogResult.rawList, cap) : "";
-      const systemPrompt = buildSystemPrompt(catalogString, productContext, catalogResult.count);
-
-      const contents = [];
-      contents.push({ role: "user", parts: [{ text: systemPrompt }] });
-      contents.push({ role: "model", parts: [{ text: "Understood. I am JJKICKSZZ AI, ready to assist." }] });
-
-      const recentHistory = history.slice(-6);
-      for (const turn of recentHistory) {
-        contents.push({
-          role: turn.role === "user" ? "user" : "model",
-          parts: [{ text: turn.text || turn.content || "" }]
-        });
+      let catalogString = typeof incomingCatalog === "string" ? incomingCatalog : "";
+      if (!catalogString) {
+        const catalogResult = await getLiveCatalog();
+        const cap = productContext ? CATALOG_CAP_WITH_PRODUCT : CATALOG_CAP_DEFAULT;
+        catalogString = catalogResult.rawList ? formatCatalog(catalogResult.rawList, cap) : "";
       }
-      contents.push({ role: "user", parts: [{ text: message }] });
 
-      const rawModelList = env.GEMINI_MODEL
-        ? [env.GEMINI_MODEL.trim(), ...CANDIDATE_MODELS]
-        : CANDIDATE_MODELS;
-      const modelsToTry = [...new Set(rawModelList)]; // de-dupe so we never retry the same model twice
+      const systemPrompt = buildSystemPrompt(catalogString, productContext);
 
-      const result = await callGeminiWithFallback(modelsToTry, contents, geminiKey);
+      let result = null;
+      if (openaiKey) {
+        const rawOpenAIModels = env.OPENAI_MODEL
+          ? [env.OPENAI_MODEL.trim(), ...OPENAI_CANDIDATE_MODELS]
+          : OPENAI_CANDIDATE_MODELS;
+        const openaiModels = [...new Set(rawOpenAIModels)];
+        result = await callOpenAIWithFallback(openaiModels, systemPrompt, history, message, openaiKey);
+      }
 
-      if (result.error) {
-        return new Response(JSON.stringify({ error: result.error }), {
+      if ((!result || result.error) && geminiKey) {
+        const rawGeminiModels = env.GEMINI_MODEL
+          ? [env.GEMINI_MODEL.trim(), ...GEMINI_CANDIDATE_MODELS]
+          : GEMINI_CANDIDATE_MODELS;
+        const geminiModels = [...new Set(rawGeminiModels)];
+        const geminiResult = await callGeminiWithFallback(geminiModels, systemPrompt, history, message, geminiKey);
+        if (!geminiResult.error || !result) {
+          result = geminiResult;
+        }
+      }
+
+      if (!result || result.error) {
+        return new Response(JSON.stringify({ error: (result && result.error) || "AI provider unavailable" }), {
           status: 502, headers: { "Content-Type": "application/json", ...CORS_HEADERS }
         });
       }
 
-      return new Response(JSON.stringify({ reply: result.reply }), {
+      return new Response(JSON.stringify({ reply: result.reply, provider: result.provider, model: result.model }), {
         headers: { "Content-Type": "application/json", ...CORS_HEADERS }
       });
     }

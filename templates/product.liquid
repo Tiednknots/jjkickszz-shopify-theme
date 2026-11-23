@@ -590,10 +590,22 @@
     padding: 12px 14px !important;
     color: #ffffff !important;
     font-family: 'Inter', sans-serif !important;
-    font-size: 13px !important;
+    font-size: 16px !important;
     box-sizing: border-box !important;
     outline: none !important;
     transition: border-color 0.2s ease !important;
+  }
+  @media (min-width: 992px) {
+    .jj-drawer-field input,
+    .jj-drawer-field select,
+    .jj-drawer-field textarea {
+      font-size: 13px !important;
+    }
+  }
+  @media (max-width: 991px) {
+    .jj-details-select {
+      font-size: 16px !important;
+    }
   }
   .jj-drawer-field input:focus,
   .jj-drawer-field select:focus,
@@ -749,21 +761,72 @@
   .new-similar-items .collection-list-2.contents-of-scroll {
     display: flex !important; flex-direction: row !important;
     flex-wrap: nowrap !important; align-items: flex-start !important;
-    height: auto !important; min-height: 0 !important;
-    padding-top: 10px !important; padding-bottom: 20px !important;
-    gap: 16px !important;
+    height: auto !important; min-height: 0 !important; max-height: none !important;
+    padding: 8px 3rem 20px !important;
+    scroll-padding-left: 3rem !important;
+    scroll-padding-right: 3rem !important;
+    gap: 14px !important;
+    touch-action: pan-x pan-y !important;
+    scroll-snap-type: x proximity !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
   }
   .new-similar-items .collection-item-2.product,
   .new-similar-items .collection-item-2 {
-    flex: 0 0 170px !important; width: 170px !important;
-    height: auto !important; min-height: 0 !important; margin: 0 !important;
+    flex: 0 0 230px !important; width: 230px !important;
+    min-width: 230px !important; max-width: 230px !important;
+    height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important;
   }
   .new-similar-items .collection-item-2.product .link-block-2,
   .new-similar-items .collection-item-2 .link-block-2 {
     display: flex !important; flex-direction: column !important;
-    height: auto !important; border: 1px solid #2e2e2e !important;
-    border-radius: 8px !important; background-color: #0b0b0b !important;
+    height: auto !important; border: 1px solid #222222 !important;
+    border-radius: 8px !important; background-color: #0e0e0e !important;
     padding: 0 0 12px 0 !important; overflow: hidden !important;
+    text-decoration: none !important;
+  }
+  .new-similar-items .collection-item-2 .div-block-15 {
+    width: 100% !important; height: 270px !important;
+    min-height: 270px !important; max-height: 270px !important;
+    margin: 0 0 10px 0 !important; border-radius: 0 !important;
+    overflow: hidden !important; position: relative !important;
+    background: #141414 !important;
+  }
+  .new-similar-items .collection-item-2 .image-6,
+  .new-similar-items .collection-item-2 img {
+    width: 100% !important; height: 100% !important;
+    min-height: 100% !important; max-height: 100% !important;
+    aspect-ratio: auto !important; object-fit: cover !important;
+    display: block !important; border-radius: 0 !important;
+  }
+  .new-similar-items .collection-item-2 .text-block-4.title,
+  .new-similar-items .collection-item-2 .text-block-779,
+  .new-similar-items .collection-item-2 .div-block-1163 {
+    padding-left: 10px !important; padding-right: 10px !important;
+    box-sizing: border-box !important; width: 100% !important;
+  }
+  .new-similar-items .collection-item-2 .text-block-4.title {
+    font-size: 12px !important; line-height: 1.35 !important;
+    color: #ffffff !important; display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important; -webkit-box-orient: vertical !important;
+    overflow: hidden !important; white-space: normal !important;
+    margin-bottom: 4px !important; min-height: 32px !important;
+  }
+  @media (max-width: 767px) {
+    .new-similar-items .collection-list-2.contents-of-scroll {
+      padding: 8px 15px 16px !important;
+      scroll-padding-left: 15px !important;
+      scroll-padding-right: 15px !important;
+      gap: 10px !important;
+    }
+    .new-similar-items .collection-item-2.product,
+    .new-similar-items .collection-item-2 {
+      flex: 0 0 185px !important; width: 185px !important;
+      min-width: 185px !important; max-width: 185px !important;
+    }
+    .new-similar-items .collection-item-2 .div-block-15 {
+      height: 220px !important; min-height: 220px !important; max-height: 220px !important;
+    }
   }
 </style>
   {%- render 'global-navbar' -%}

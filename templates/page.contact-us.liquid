@@ -190,12 +190,20 @@
       width: 100%;
       color: #ffffff;
       font-family: 'Inter', sans-serif;
-      font-size: 14px;
+      font-size: 16px;
       padding: 32px 0 12px 0;
       box-sizing: border-box;
       resize: none;
       appearance: none;
       -webkit-appearance: none;
+    }
+
+    @media (min-width: 992px) {
+      .jj-field-wrap input,
+      .jj-field-wrap textarea,
+      .jj-field-wrap select {
+        font-size: 14px;
+      }
     }
 
     .jj-field-wrap select {
@@ -378,6 +386,14 @@
         <div class="jj-contact-info-row">
           <span class="jj-contact-info-label">Hours</span>
           <span class="jj-contact-info-value">Mon – Fri, 10AM – 7PM EST</span>
+        </div>
+        <div class="jj-contact-info-row">
+          <span class="jj-contact-info-label">Instagram</span>
+          <a href="https://www.instagram.com/jjkickszzmain" target="_blank" rel="noopener noreferrer" class="jj-contact-info-value">@jjkickszzmain</a>
+        </div>
+        <div class="jj-contact-info-row">
+          <span class="jj-contact-info-label">TikTok</span>
+          <a href="https://www.tiktok.com/@jjkickszz" target="_blank" rel="noopener noreferrer" class="jj-contact-info-value">@jjkickszz</a>
         </div>
       </div>
       <p class="jj-contact-response-note">We typically respond within 24 hours.</p>
