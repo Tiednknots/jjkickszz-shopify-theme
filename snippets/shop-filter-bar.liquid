@@ -125,24 +125,26 @@
     flex-shrink: 0;
   }
 
-  /* ── BRAND TRIGGER ───────────────────────────────────────────── */
+  /* ── BRAND / FILTER TRIGGER ──────────────────────────────────── */
   .jj-brand-trigger {
     background: rgba(255,255,255,0.06);
     border: 1px solid rgba(255,255,255,0.22);
     border-radius: 4px;
     color: #ffffff;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.06em !important;
     text-transform: uppercase;
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     cursor: pointer;
-    padding: 5px 10px;
+    height: 28px;
+    padding: 0 10px;
     white-space: nowrap;
+    box-sizing: border-box;
     transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', sans-serif !important;
   }
 
   .jj-brand-trigger:hover,
@@ -159,58 +161,119 @@
 
   .jj-brand-trigger.active .jj-brand-chevron { transform: rotate(180deg); }
 
-  /* ── BRAND SLIDE-DOWN PANEL ──────────────────────────────────── */
+  /* ── FILTER BACKDROP & SLIDE-OVER / BOTTOM-SHEET DRAWER ─────── */
+  .jj-filter-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 999990;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+  }
+  .jj-filter-backdrop.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
   .jj-brand-panel {
-    position: absolute;
-    top: 100%;
-    left: 0;
+    position: fixed;
+    top: 0;
     right: 0;
-    z-index: 1000;
-    overflow: hidden;
-    max-height: 0;
-    transition: max-height 0.28s ease, padding 0.28s ease;
-    border-bottom: 1px solid transparent;
-    background: #0b0b0b;
+    bottom: 0;
+    width: 390px;
+    max-width: 92vw;
+    z-index: 999995;
+    background: #0d0d0f;
+    border-left: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: -12px 0 40px rgba(0, 0, 0, 0.75);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(105%);
+    visibility: hidden;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.28s ease;
     box-sizing: border-box;
-    width: 100%;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    font-family: 'Inter', sans-serif;
   }
 
   .jj-brand-panel.open {
-    max-height: 440px;
-    padding: 16px var(--pad-h) 18px;
-    border-bottom-color: #2e2e2e;
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  .jj-drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    flex-shrink: 0;
+  }
+
+  .jj-drawer-title {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #ffffff;
+  }
+
+  .jj-drawer-close {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px;
+    color: #ffffff;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .jj-drawer-body {
+    flex: 1 1 auto;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 18px 20px 24px;
   }
 
   .jj-filter-drawer-sections {
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    max-width: 1400px;
+    gap: 20px;
   }
 
   .jj-filter-section {
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 10px;
   }
 
   .jj-filter-section-row {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    padding: 10px 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
   }
 
   .jj-filter-section-label {
     font-family: 'Inter', sans-serif;
     font-size: 10px;
     font-weight: 800;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.45);
+    color: rgba(255, 255, 255, 0.5);
   }
 
   .jj-filter-count-badge {
@@ -228,40 +291,120 @@
     line-height: 1;
   }
 
+  .jj-chip-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .jj-chip-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .jj-brand-search-input {
+    width: 100%;
+    box-sizing: border-box;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px;
+    padding: 9px 12px;
+    color: #ffffff;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    outline: none;
+  }
+  .jj-brand-search-input:focus {
+    border-color: #c60000;
+  }
+  .jj-brand-search-input::placeholder {
+    color: rgba(255, 255, 255, 0.35);
+  }
+
   .jj-vendor-scroll-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
     overflow-y: auto;
-    max-height: 150px;
+    max-height: 240px;
+    padding-right: 2px;
   }
 
   .jj-vendor-chip {
-    background: transparent;
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 3px;
-    color: rgba(255,255,255,0.6);
-    font-size: 10px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 6px;
+    color: rgba(255,255,255,0.78);
+    font-size: 11px;
     font-weight: 600;
     font-family: 'Inter', sans-serif;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
-    padding: 4px 10px;
+    padding: 10px 10px;
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
     cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
     transition: all 0.15s ease;
   }
 
   .jj-vendor-chip:hover {
-    background: rgba(255,255,255,0.06);
+    background: rgba(255,255,255,0.08);
     color: #fff;
-    border-color: rgba(255,255,255,0.25);
+    border-color: rgba(255,255,255,0.28);
   }
 
   .jj-vendor-chip.selected {
     background: #c60000;
     border-color: #c60000;
     color: #fff;
+    font-weight: 700;
+  }
+
+  .jj-drawer-footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 20px calc(14px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    background: #0b0b0d;
+    flex-shrink: 0;
+  }
+
+  .jj-drawer-reset-btn {
+    flex: 0 0 auto;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    color: rgba(255, 255, 255, 0.8);
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 12px 16px;
+    cursor: pointer;
+  }
+
+  .jj-drawer-apply-btn {
+    flex: 1 1 auto;
+    background: #c60000;
+    border: 1px solid #c60000;
+    border-radius: 6px;
+    color: #ffffff;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 12px 16px;
+    cursor: pointer;
   }
 
   /* ── IN-STOCK TOGGLE ─────────────────────────────────────────── */
@@ -326,16 +469,20 @@
 
   .jj-subtle-sort select {
     background: #1a1a1a !important;
-    border: 1px solid #333333 !important;
+    border: 1px solid rgba(255,255,255,0.22) !important;
     border-radius: 4px !important;
     color: #ffffff !important;
     font-size: 11px !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.04em !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.06em !important;
+    text-transform: uppercase !important;
     outline: none !important;
     cursor: pointer !important;
     font-family: 'Inter', sans-serif !important;
-    padding: 3px 8px !important;
+    height: 28px !important;
+    line-height: 26px !important;
+    padding: 0 8px !important;
+    box-sizing: border-box !important;
     opacity: 1 !important;
     visibility: visible !important;
   }
@@ -414,14 +561,20 @@
       min-width: 0;
     }
 
-    .jj-search-desktop-input,
-    .jj-subtle-sort select {
+    .jj-search-desktop-input {
       font-size: 16px !important;
     }
 
+    .jj-subtle-sort select {
+      font-size: 11px !important;
+      height: 28px !important;
+      padding: 0 6px !important;
+    }
+
     .jj-brand-trigger {
-      font-size: 10px;
-      padding: 4px 8px;
+      font-size: 11px !important;
+      height: 28px !important;
+      padding: 0 9px !important;
     }
 
     .jj-mobile-search-input:focus { border-bottom-color: #c60000; }
@@ -438,10 +591,25 @@
       flex-shrink: 0;
     }
 
-    /* Brand panel full-width on mobile, 3-col chips */
-    .jj-brand-panel.open { padding: 10px var(--pad-h); }
-    .jj-vendor-scroll-row { gap: 5px; }
-    .jj-vendor-chip { font-size: 10px; padding: 5px 8px; }
+    /* Bottom-sheet filter drawer on mobile */
+    .jj-brand-panel {
+      top: auto;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-width: 100%;
+      height: 84dvh;
+      max-height: 84dvh;
+      border-left: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px 16px 0 0;
+      transform: translateY(105%);
+    }
+    .jj-brand-panel.open {
+      transform: translateY(0);
+    }
+    .jj-vendor-chip { font-size: 11px; padding: 10px 8px; }
 
     /* Hide text labels to save space on mobile */
     .jj-sort-label { display: none; }
@@ -595,56 +763,70 @@
     </div>
   </div>
 
-  <!-- Unified Browse & Filter Slide-Down Drawer -->
-  <div class="jj-brand-panel" id="jj-brand-panel">
-    <div class="jj-filter-drawer-sections">
+  <!-- Filter Backdrop & Slide-Over / Bottom-Sheet Drawer -->
+  <div class="jj-filter-backdrop" id="jj-filter-backdrop"></div>
+  <div class="jj-brand-panel" id="jj-brand-panel" role="dialog" aria-modal="true" aria-label="Filter Catalog">
+    <div class="jj-drawer-header">
+      <span class="jj-drawer-title">Filter Catalog</span>
+      <button type="button" class="jj-drawer-close" id="jj-drawer-close" aria-label="Close filters">&times;</button>
+    </div>
 
-      <!-- 1. Style -->
-      <div class="jj-filter-section">
-        <div class="jj-filter-section-label">Style</div>
-        <div class="jj-vendor-scroll-row" id="jj-style-scroll-row">
-          <button type="button" class="jj-vendor-chip jj-style-chip selected" data-style="all">All Styles</button>
-          <button type="button" class="jj-vendor-chip jj-style-chip" data-style="shoes">Shoes &amp; Sneakers</button>
-          <button type="button" class="jj-vendor-chip jj-style-chip" data-style="shirts">Shirts &amp; Tees</button>
-          <button type="button" class="jj-vendor-chip jj-style-chip" data-style="longsleeves">Longsleeves</button>
-          <button type="button" class="jj-vendor-chip jj-style-chip" data-style="hoodies">Hoodies &amp; Sweatshirts</button>
-          <button type="button" class="jj-vendor-chip jj-style-chip" data-style="jackets">Jackets &amp; Outerwear</button>
-          <button type="button" class="jj-vendor-chip jj-style-chip" data-style="pants">Pants &amp; Jeans</button>
-          <button type="button" class="jj-vendor-chip jj-style-chip" data-style="sets">Sets &amp; Tracksuits</button>
-          <button type="button" class="jj-vendor-chip jj-style-chip" data-style="accessories">Hats &amp; Accessories</button>
-        </div>
-      </div>
+    <div class="jj-drawer-body">
+      <div class="jj-filter-drawer-sections">
 
-      <!-- 2. Condition & Availability -->
-      <div class="jj-filter-section">
-        <div class="jj-filter-section-row">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span class="jj-filter-section-label" style="margin-right:4px;">Condition:</span>
+        <!-- 1. Condition & Availability -->
+        <div class="jj-filter-section">
+          <div class="jj-filter-section-label">Condition</div>
+          <div class="jj-chip-grid-3">
             <button type="button" class="jj-vendor-chip jj-condition-chip selected" data-condition="all">All</button>
             <button type="button" class="jj-vendor-chip jj-condition-chip" data-condition="brand-new">Brand New</button>
             <button type="button" class="jj-vendor-chip jj-condition-chip" data-condition="pre-owned" style="border-color:rgba(245,196,81,0.55);color:#f5c451;">Pre-Owned</button>
           </div>
-          <label class="jj-subtle-toggle">
-            <input type="checkbox" id="jj-instock-checkbox">
-            <span class="jj-toggle-custom"></span>
-            <span class="jj-toggle-text" style="display:inline !important;">In Stock Only</span>
-          </label>
+          <div class="jj-filter-section-row">
+            <span class="jj-filter-section-label" style="color:rgba(255,255,255,0.8);">In Stock Only</span>
+            <label class="jj-subtle-toggle">
+              <input type="checkbox" id="jj-instock-checkbox">
+              <span class="jj-toggle-custom"></span>
+            </label>
+          </div>
         </div>
-      </div>
 
-      <!-- 3. Brand -->
-      <div class="jj-filter-section">
-        <div class="jj-filter-section-label">Brand</div>
-        <div class="jj-vendor-scroll-row" id="jj-vendor-scroll-row">
-          <button type="button" class="jj-vendor-chip selected" data-vendor="">All Brands</button>
-          {%- for _ven in shop.vendors -%}
-            {%- if _ven != blank -%}
-              <button type="button" class="jj-vendor-chip" data-vendor="{{ _ven | escape }}">{{ _ven }}</button>
-            {%- endif -%}
-          {%- endfor -%}
+        <!-- 2. Style -->
+        <div class="jj-filter-section">
+          <div class="jj-filter-section-label">Style</div>
+          <div class="jj-chip-grid-2" id="jj-style-scroll-row">
+            <button type="button" class="jj-vendor-chip jj-style-chip selected" data-style="all">All Styles</button>
+            <button type="button" class="jj-vendor-chip jj-style-chip" data-style="shoes">Shoes &amp; Sneakers</button>
+            <button type="button" class="jj-vendor-chip jj-style-chip" data-style="shirts">Shirts &amp; Tees</button>
+            <button type="button" class="jj-vendor-chip jj-style-chip" data-style="longsleeves">Longsleeves</button>
+            <button type="button" class="jj-vendor-chip jj-style-chip" data-style="hoodies">Hoodies &amp; Sweatshirts</button>
+            <button type="button" class="jj-vendor-chip jj-style-chip" data-style="jackets">Jackets &amp; Outerwear</button>
+            <button type="button" class="jj-vendor-chip jj-style-chip" data-style="pants">Pants &amp; Jeans</button>
+            <button type="button" class="jj-vendor-chip jj-style-chip" data-style="sets">Sets &amp; Tracksuits</button>
+            <button type="button" class="jj-vendor-chip jj-style-chip" data-style="accessories">Hats &amp; Accessories</button>
+          </div>
         </div>
-      </div>
 
+        <!-- 3. Brand -->
+        <div class="jj-filter-section">
+          <div class="jj-filter-section-label">Brand</div>
+          <input type="text" id="jj-brand-search-input" class="jj-brand-search-input" placeholder="Search brands..." autocomplete="off">
+          <div class="jj-vendor-scroll-row" id="jj-vendor-scroll-row">
+            <button type="button" class="jj-vendor-chip selected" data-vendor="">All Brands</button>
+            {%- for _ven in shop.vendors -%}
+              {%- if _ven != blank -%}
+                <button type="button" class="jj-vendor-chip" data-vendor="{{ _ven | escape }}">{{ _ven }}</button>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="jj-drawer-footer">
+      <button type="button" class="jj-drawer-reset-btn" id="jj-drawer-reset">Clear All</button>
+      <button type="button" class="jj-drawer-apply-btn" id="jj-drawer-apply">Show Results</button>
     </div>
   </div>
 </div>
@@ -661,11 +843,23 @@
 
       var brandTrigger    = document.getElementById('jj-brand-trigger');
       var brandPanel      = document.getElementById('jj-brand-panel');
+      var filterBackdrop  = document.getElementById('jj-filter-backdrop');
+      var drawerCloseBtn  = document.getElementById('jj-drawer-close');
+      var drawerResetBtn  = document.getElementById('jj-drawer-reset');
+      var drawerApplyBtn  = document.getElementById('jj-drawer-apply');
+      var brandSearchInp  = document.getElementById('jj-brand-search-input');
       var brandLabel      = document.getElementById('jj-brand-label');
       var filterCountEl   = document.getElementById('jj-filter-count');
       var vendorChips     = document.querySelectorAll('#jj-vendor-scroll-row .jj-vendor-chip');
       var styleChips      = document.querySelectorAll('.jj-style-chip');
       var conditionChips  = document.querySelectorAll('.jj-condition-chip');
+
+      // Portal backdrop & drawer to body so fixed positioning sits above navbar/marquee
+      document.querySelectorAll('body > #jj-filter-backdrop, body > #jj-brand-panel').forEach(function(el) {
+        if (el !== filterBackdrop && el !== brandPanel && el.parentNode) el.parentNode.removeChild(el);
+      });
+      if (filterBackdrop && filterBackdrop.parentNode !== document.body) document.body.appendChild(filterBackdrop);
+      if (brandPanel && brandPanel.parentNode !== document.body) document.body.appendChild(brandPanel);
 
       var sortSelect      = document.getElementById('jj-sort-select');
       var instockCB       = document.getElementById('jj-instock-checkbox');
@@ -964,6 +1158,10 @@
 
         renderPagination(state.currentPage, totalPages);
         revealCatalog();
+
+        if (drawerApplyBtn) {
+          drawerApplyBtn.textContent = 'Show ' + totalItems + (totalItems === 1 ? ' Result' : ' Results');
+        }
 
         if (clearBtn) {
           var hasActive = state.selectedVendor || state.style !== 'all' || state.condition !== 'all' || state.inStockOnly || (state.sort !== 'random' && state.sort !== 'default') || state.query;
@@ -1277,19 +1475,49 @@
         desktopInput.addEventListener('input', handleSearchInput);
       }
 
-      // ── Brand slide-down toggle ────────────────────────────────
+      // ── Filter drawer open/close + brand search ───────────────
+      function openFilterDrawer() {
+        if (brandPanel) brandPanel.classList.add('open');
+        if (filterBackdrop) filterBackdrop.classList.add('open');
+        if (brandTrigger) brandTrigger.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+      function closeFilterDrawer() {
+        if (brandPanel) brandPanel.classList.remove('open');
+        if (filterBackdrop) filterBackdrop.classList.remove('open');
+        if (brandTrigger) brandTrigger.classList.remove('active');
+        document.body.style.overflow = '';
+      }
+
       if (brandTrigger && brandPanel) {
         brandTrigger.addEventListener('click', function() {
-          var isOpen = brandPanel.classList.contains('open');
-          if (isOpen) {
-            brandPanel.classList.remove('open');
-            brandTrigger.classList.remove('active');
-          } else {
-            brandPanel.classList.add('open');
-            brandTrigger.classList.add('active');
-          }
+          if (brandPanel.classList.contains('open')) closeFilterDrawer();
+          else openFilterDrawer();
         });
       }
+      if (filterBackdrop) filterBackdrop.addEventListener('click', closeFilterDrawer);
+      if (drawerCloseBtn) drawerCloseBtn.addEventListener('click', closeFilterDrawer);
+      if (drawerApplyBtn) drawerApplyBtn.addEventListener('click', closeFilterDrawer);
+      if (drawerResetBtn) {
+        drawerResetBtn.addEventListener('click', function() {
+          if (clearBtn) clearBtn.click();
+        });
+      }
+      if (brandSearchInp) {
+        brandSearchInp.addEventListener('input', function() {
+          var q = (this.value || '').toLowerCase().trim();
+          vendorChips.forEach(function(chip) {
+            var v = (chip.getAttribute('data-vendor') || '').toLowerCase();
+            if (!v || !q || v.indexOf(q) !== -1) chip.style.display = '';
+            else chip.style.display = 'none';
+          });
+        });
+      }
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && brandPanel && brandPanel.classList.contains('open')) {
+          closeFilterDrawer();
+        }
+      });
 
       function pushFilterUrl() {
         var params = new URLSearchParams(window.location.search);
@@ -1383,6 +1611,10 @@
 
           if (desktopInput) desktopInput.value = '';
           if (mobileInput) mobileInput.value = '';
+          if (brandSearchInp) {
+            brandSearchInp.value = '';
+            vendorChips.forEach(function(c) { c.style.display = ''; });
+          }
           if (sortSelect) sortSelect.value = 'random';
           syncFilterUI();
 
@@ -1390,9 +1622,7 @@
           window.history.pushState({ path: newUrl }, '', newUrl);
 
           applyFilters();
-
-          if (brandPanel) brandPanel.classList.remove('open');
-          if (brandTrigger) brandTrigger.classList.remove('active');
+          closeFilterDrawer();
         });
       }
 
