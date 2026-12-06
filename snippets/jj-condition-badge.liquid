@@ -1,0 +1,29 @@
+{%- comment -%}
+  Determines product condition from Shopify tags.
+  Tags matching preowned, pre-owned, pre owned, pre_owned, used, secondhand, second-hand -> Pre-Owned.
+  All other products -> Brand New.
+  Modes:
+    - default ('badge'): renders the overlay badge div for product cards
+    - 'attr': outputs 'pre-owned' or 'brand-new' for data-condition attributes
+    - 'text': outputs 'Pre-Owned' or 'Brand New' for text labels
+{%- endcomment -%}
+{%- assign _jj_is_preowned = false -%}
+{%- for _t in product.tags -%}
+  {%- assign _t_down = _t | downcase | strip -%}
+  {%- assign _t_clean = _t_down | remove: '-' | remove: '_' | remove: ' ' -%}
+  {%- if _t_clean == 'preowned' or _t_down == 'used' or _t_down contains 'used ' or _t_down contains ' used' or _t_down contains 'pre-owned' or _t_down contains 'preowned' or _t_down contains 'pre owned' or _t_clean == 'secondhand' -%}
+    {%- assign _jj_is_preowned = true -%}
+    {%- break -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- if mode == 'attr' -%}
+  {%- if _jj_is_preowned -%}pre-owned{%- else -%}brand-new{%- endif -%}
+{%- elsif mode == 'text' -%}
+  {%- if _jj_is_preowned -%}Pre-Owned{%- else -%}Brand New{%- endif -%}
+{%- else -%}
+  {%- if _jj_is_preowned -%}
+    <div class="jj-condition-badge jj-condition-preowned">PRE-OWNED</div>
+  {%- else -%}
+    <div class="jj-condition-badge jj-condition-new">BRAND NEW</div>
+  {%- endif -%}
+{%- endif -%}

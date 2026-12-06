@@ -1028,7 +1028,16 @@
                 </div>
                 <div class="brand-label">
                   <h1 class="field-label">Condition</h1>
-                  <a href="#" class="paragraph sfs other">Brand New</a>
+                  {%- assign _jj_prod_cond_attr = '' -%}
+                  {%- capture _jj_prod_cond_attr -%}{%- render 'jj-condition-badge', product: product, mode: 'attr' -%}{%- endcapture -%}
+                  {%- assign _jj_prod_cond_text = '' -%}
+                  {%- capture _jj_prod_cond_text -%}{%- render 'jj-condition-badge', product: product, mode: 'text' -%}{%- endcapture -%}
+                  {%- if _jj_prod_cond_attr == 'pre-owned' -%}
+                    {%- assign _jj_cond_url = collections['pre-owned'].url | default: '/pages/shop?condition=pre-owned' -%}
+                    <a href="{{ _jj_cond_url }}" class="paragraph sfs other" style="color:#f5c451;">{{ _jj_prod_cond_text }}</a>
+                  {%- else -%}
+                    <a href="/pages/shop?condition=brand-new" class="paragraph sfs other">{{ _jj_prod_cond_text }}</a>
+                  {%- endif -%}
                 </div>
                 <div class="brand-label des">
                   <h1 class="field-label">Vendor</h1>

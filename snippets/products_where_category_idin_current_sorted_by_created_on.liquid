@@ -2,7 +2,7 @@
 {% capture listItems %}
 {%- assign sorted_products = collection.products -%}
 {%- for item in sorted_products -%}
- <div role="listitem" class="collection-item-2 margin w-dyn-item" data-vendor="{{ item.vendor | escape }}">
+ <div role="listitem" class="collection-item-2 margin w-dyn-item" data-vendor="{{ item.vendor | escape }}" data-condition="{% render 'jj-condition-badge', product: item, mode: 'attr' %}">
                     <a href="{{ item.url }}" class="link-block-2 w-inline-block">
                       {%- assign _is_sold_out = true -%}
                       {%- assign _avail_count = 0 -%}
@@ -33,7 +33,7 @@
                             <div class="text-block-793">Sold Out</div>
                           </div>
                         </div>{%- endif -%}
-                      {%- unless item.available -%}<div class="jj-sold-out-badge">SOLD OUT</div>{%- endunless -%}</div>
+                      {%- unless item.available -%}<div class="jj-sold-out-badge">SOLD OUT</div>{%- endunless -%}{%- render 'jj-condition-badge', product: item -%}</div>
                       <div class="text-block-4 title">{{ item.title }}</div>
                       <div data-commerce-type="variation-price" class="text-block-779">{{ item.price | money }}</div>
                       <div class="div-block-1163">

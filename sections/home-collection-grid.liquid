@@ -177,12 +177,12 @@
         <div role="list" class="collection-list-2 {% unless section.settings.mobile_layout == 'grid-wrap' %}contents-of-scroll {% endunless %}home-custom-grid w-dyn-items custom-grid-list {{ section.settings.mobile_layout }}">
           {%- for item in collection.products limit: section.settings.limit -%}
             {%- if item.handle == 'shipping-insurance' or item.title contains 'Insurance' -%}{%- continue -%}{%- endif -%}
-            <div role="listitem" class="collection-item-2 w-dyn-item">
+            <div role="listitem" class="collection-item-2 w-dyn-item" data-condition="{% render 'jj-condition-badge', product: item, mode: 'attr' %}">
               <a href="{{ item.url }}" class="link-block-2 w-inline-block">
                 <div class="div-block-15 home-custom-img-wrap {% unless item.available %}jj-sold-out-card{% endunless %}">
                   <img loading="lazy" src="{{ item.featured_image | img_url: '600x' }}" alt="{{ item.featured_image.alt }}" class="image-6 home-custom-img" data-commerce-type="variation-image" srcset="{{ item.featured_image | img_url: '1920x' }} 1920w,{{ item.featured_image | img_url: '1600x' }} 1600w,{{ item.featured_image | img_url: '1366x' }} 1366w,{{ item.featured_image | img_url: '1024x' }} 1024w,{{ item.featured_image | img_url: '768x' }} 768w,{{ item.featured_image | img_url: '640x' }} 640w">
                   <div class="link-overlay bs">{{ item.vendor }}</div>
-                  {%- unless item.available -%}<div class="jj-sold-out-badge">SOLD OUT</div>{%- endunless -%}
+                  {%- unless item.available -%}<div class="jj-sold-out-badge">SOLD OUT</div>{%- endunless -%}{%- render 'jj-condition-badge', product: item -%}
                 </div>
                 <div class="text-block-4 title">{{ item.title }}</div>
                 <div data-commerce-type="variation-price" class="text-block-779">{{ item.price | money }}</div>

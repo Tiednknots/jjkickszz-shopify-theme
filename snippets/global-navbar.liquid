@@ -177,9 +177,13 @@
               </svg></div>
             <nav role="navigation" class="nav-menu w-nav-menu">
               <div class="div-block-1150">
+                {%- assign _has_preowned_nav = false -%}
                 {%- for link in linklists["header"].links -%}
                   {%- assign _hlink_title_down = link.title | downcase -%}
                   {%- assign _hlink_url_down = link.url | downcase -%}
+                  {%- if _hlink_title_down contains 'pre-owned' or _hlink_title_down contains 'preowned' or _hlink_url_down contains 'pre-owned' or _hlink_url_down contains 'preowned' -%}
+                    {%- assign _has_preowned_nav = true -%}
+                  {%- endif -%}
                   {%- assign _hresolved_url = link.url -%}
                   {%- if _hlink_title_down contains 'instagram' or _hlink_url_down contains 'instagram.com' -%}
                     {%- assign _hresolved_url = 'https://www.instagram.com/jjkickszzmain' -%}
@@ -188,6 +192,10 @@
                   {%- endif -%}
                   <a href="{{ _hresolved_url }}" class="custom-transition-link _1 w-nav-link"{% if _hresolved_url contains 'http' %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ link.title }}</a>
                 {%- endfor -%}
+                {%- unless _has_preowned_nav -%}
+                  {%- assign _jj_preowned_nav_url = collections['pre-owned'].url | default: '/pages/shop?condition=pre-owned' -%}
+                  <a href="{{ _jj_preowned_nav_url }}" class="custom-transition-link _1 w-nav-link">Pre-Owned</a>
+                {%- endunless -%}
                 {%- render 'menu-error', menu: "header" -%}
                 <div class="jj-nav-brands-wrap">
                   <button type="button" id="jj-nav-brands-toggle" class="custom-transition-link _1 w-nav-link jj-nav-brands-toggle" aria-expanded="false">

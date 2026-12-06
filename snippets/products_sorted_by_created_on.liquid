@@ -32,11 +32,11 @@
       {% comment %} Find and render the selected product {% endcomment %}
       {%- for p in _col_prods -%}
         {%- if p.handle == _selected_handle -%}
-          <div role="listitem" class="jj-nd-card" data-vendor="{{ p.vendor | escape }}">
+          <div role="listitem" class="jj-nd-card" data-vendor="{{ p.vendor | escape }}" data-condition="{% render 'jj-condition-badge', product: p, mode: 'attr' %}">
             <a href="{{ p.url }}" class="jj-nd-card-link" draggable="false">
               <div class="jj-nd-card-media {% unless p.available %}jj-sold-out-card{% endunless %}">
                 <img loading="lazy" decoding="async" draggable="false" src="{{ p.featured_image | img_url: '720x' }}" alt="{{ p.featured_image.alt | default: p.title | escape }}" class="jj-nd-card-img" data-commerce-type="variation-image" srcset="{{ p.featured_image | img_url: '1024x' }} 1024w,{{ p.featured_image | img_url: '768x' }} 768w,{{ p.featured_image | img_url: '640x' }} 640w,{{ p.featured_image | img_url: '480x' }} 480w" sizes="(max-width: 767px) 260px, (max-width: 1023px) 260px, 330px">
-                {%- unless p.available -%}<div class="jj-sold-out-badge">SOLD OUT</div>{%- endunless -%}
+                {%- unless p.available -%}<div class="jj-sold-out-badge">SOLD OUT</div>{%- endunless -%}{%- render 'jj-condition-badge', product: p -%}
               </div>
               <div class="jj-nd-card-body">
                 <div class="jj-nd-card-top">

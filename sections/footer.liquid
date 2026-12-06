@@ -15,9 +15,13 @@
             </div>
             <div class="footer-wrapper-three">
               <div class="footer-block-three">
+                {%- assign _has_preowned_footer = false -%}
                 {%- for link in linklists["footer"].links -%}
                   {%- assign _link_title_down = link.title | downcase -%}
                   {%- assign _link_url_down = link.url | downcase -%}
+                  {%- if _link_title_down contains 'pre-owned' or _link_title_down contains 'preowned' or _link_url_down contains 'pre-owned' or _link_url_down contains 'preowned' -%}
+                    {%- assign _has_preowned_footer = true -%}
+                  {%- endif -%}
                   {%- assign _resolved_url = link.url -%}
                   {%- if _link_title_down contains 'instagram' or _link_url_down contains 'instagram.com' -%}
                     {%- assign _resolved_url = 'https://www.instagram.com/jjkickszzmain' -%}
@@ -25,7 +29,11 @@
                     {%- assign _resolved_url = 'https://www.tiktok.com/@jjkickszz' -%}
                   {%- endif -%}
                   <a href="{{ _resolved_url }}" class="footer-link-three"{% if _resolved_url contains 'http' %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ link.title }}</a>
-                {%- endfor -%}{%- render 'menu-error', menu: "footer" -%}
+                {%- endfor -%}
+                {%- unless _has_preowned_footer -%}
+                  {%- assign _jj_preowned_footer_url = collections['pre-owned'].url | default: '/pages/shop?condition=pre-owned' -%}
+                  <a href="{{ _jj_preowned_footer_url }}" class="footer-link-three">Pre-Owned</a>
+                {%- endunless -%}{%- render 'menu-error', menu: "footer" -%}
               </div>
               <div class="footer-social-block-three" style="display:flex;align-items:center;gap:16px;">
                 <a href="https://www.instagram.com/jjkickszzmain" target="_blank" rel="noopener noreferrer" aria-label="Instagram @jjkickszzmain" class="footer-social-link-three w-inline-block"><img src="https://uploads-ssl.webflow.com/62434fa732124a0fb112aab4/62434fa732124a61f512aaed_instagram%20big.svg" loading="lazy" alt="Instagram" class="image-16"></a>

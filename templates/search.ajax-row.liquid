@@ -5,9 +5,10 @@
     {%- for item in search.results -%}
       {%- if item.object_type == 'product' -%}
         {%- if item.handle == 'shipping-insurance' or item.title contains 'Insurance' -%}{%- continue -%}{%- endif -%}
-        <div class="search-result-item" data-vendor="{{ item.vendor | escape }}">
+        <div class="search-result-item" data-vendor="{{ item.vendor | escape }}" data-condition="{% render 'jj-condition-badge', product: item, mode: 'attr' %}">
           <div class="search-result-image-wrap">
             <img class="search-result-image" loading="lazy" src="{{ item.featured_image | img_url: '400x' }}" alt="{{ item.featured_image.alt | default: item.title }}">
+            {%- render 'jj-condition-badge', product: item -%}
           </div>
           <div class="search-result-info">
             <div class="search-result-meta-top">
