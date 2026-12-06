@@ -177,9 +177,55 @@
   }
 
   .jj-brand-panel.open {
-    max-height: 220px;
-    padding: 12px var(--pad-h);
+    max-height: 440px;
+    padding: 16px var(--pad-h) 18px;
     border-bottom-color: #2e2e2e;
+    overflow-y: auto;
+  }
+
+  .jj-filter-drawer-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 1400px;
+  }
+
+  .jj-filter-section {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .jj-filter-section-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .jj-filter-section-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.45);
+  }
+
+  .jj-filter-count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #c60000;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+    line-height: 1;
   }
 
   .jj-vendor-scroll-row {
@@ -187,7 +233,7 @@
     flex-wrap: wrap;
     gap: 6px;
     overflow-y: auto;
-    max-height: 160px;
+    max-height: 150px;
   }
 
   .jj-vendor-chip {
@@ -517,39 +563,19 @@
 
     <div class="jj-inline-divider"></div>
 
-    <!-- RIGHT: Brand trigger + In Stock + Sort + Clear -->
+    <!-- RIGHT: Unified Browse & Filter trigger + Sort + Clear -->
     <div class="jj-filter-right" id="jj-filter-right">
 
-      <!-- Brand slide-down trigger -->
+      <!-- Unified Browse & Filter slide-down trigger -->
       <button type="button" class="jj-brand-trigger" id="jj-brand-trigger">
-        <span id="jj-brand-label">Browse by Brand</span>
+        <span id="jj-brand-label">Browse &amp; Filter</span>
+        <span id="jj-filter-count" class="jj-filter-count-badge" style="display:none;">0</span>
         <svg class="jj-brand-chevron" width="8" height="5" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M1 1L5 5L9 1"/>
         </svg>
       </button>
 
       <div class="jj-inline-divider jj-right-divider"></div>
-
-      <!-- In Stock -->
-      <label class="jj-subtle-toggle">
-        <input type="checkbox" id="jj-instock-checkbox">
-        <span class="jj-toggle-custom"></span>
-        <span class="jj-toggle-text">In Stock</span>
-      </label>
-
-      <div class="jj-inline-divider"></div>
-
-      <!-- Condition -->
-      <div class="jj-subtle-sort">
-        <span class="jj-sort-label">Condition:</span>
-        <select id="jj-condition-select" aria-label="Filter by condition">
-          <option value="all" selected>All</option>
-          <option value="brand-new">Brand New</option>
-          <option value="pre-owned">Pre-Owned</option>
-        </select>
-      </div>
-
-      <div class="jj-inline-divider"></div>
 
       <!-- Sort -->
       <div class="jj-subtle-sort">
@@ -569,16 +595,56 @@
     </div>
   </div>
 
-  <!-- Inline Brand Slide-Down Panel (full width, pushes content) -->
+  <!-- Unified Browse & Filter Slide-Down Drawer -->
   <div class="jj-brand-panel" id="jj-brand-panel">
-    <div class="jj-vendor-scroll-row" id="jj-vendor-scroll-row">
-      <button type="button" class="jj-vendor-chip" data-vendor="">All Brands</button>
-      <button type="button" class="jj-vendor-chip jj-condition-chip" data-condition="pre-owned" style="border-color:rgba(245,196,81,0.55);color:#f5c451;">Pre-Owned</button>
-      {%- for _ven in shop.vendors -%}
-        {%- if _ven != blank -%}
-          <button type="button" class="jj-vendor-chip" data-vendor="{{ _ven | escape }}">{{ _ven }}</button>
-        {%- endif -%}
-      {%- endfor -%}
+    <div class="jj-filter-drawer-sections">
+
+      <!-- 1. Style -->
+      <div class="jj-filter-section">
+        <div class="jj-filter-section-label">Style</div>
+        <div class="jj-vendor-scroll-row" id="jj-style-scroll-row">
+          <button type="button" class="jj-vendor-chip jj-style-chip selected" data-style="all">All Styles</button>
+          <button type="button" class="jj-vendor-chip jj-style-chip" data-style="shoes">Shoes &amp; Sneakers</button>
+          <button type="button" class="jj-vendor-chip jj-style-chip" data-style="shirts">Shirts &amp; Tees</button>
+          <button type="button" class="jj-vendor-chip jj-style-chip" data-style="longsleeves">Longsleeves</button>
+          <button type="button" class="jj-vendor-chip jj-style-chip" data-style="hoodies">Hoodies &amp; Sweatshirts</button>
+          <button type="button" class="jj-vendor-chip jj-style-chip" data-style="jackets">Jackets &amp; Outerwear</button>
+          <button type="button" class="jj-vendor-chip jj-style-chip" data-style="pants">Pants &amp; Jeans</button>
+          <button type="button" class="jj-vendor-chip jj-style-chip" data-style="sets">Sets &amp; Tracksuits</button>
+          <button type="button" class="jj-vendor-chip jj-style-chip" data-style="accessories">Hats &amp; Accessories</button>
+        </div>
+      </div>
+
+      <!-- 2. Condition & Availability -->
+      <div class="jj-filter-section">
+        <div class="jj-filter-section-row">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="jj-filter-section-label" style="margin-right:4px;">Condition:</span>
+            <button type="button" class="jj-vendor-chip jj-condition-chip selected" data-condition="all">All</button>
+            <button type="button" class="jj-vendor-chip jj-condition-chip" data-condition="brand-new">Brand New</button>
+            <button type="button" class="jj-vendor-chip jj-condition-chip" data-condition="pre-owned" style="border-color:rgba(245,196,81,0.55);color:#f5c451;">Pre-Owned</button>
+          </div>
+          <label class="jj-subtle-toggle">
+            <input type="checkbox" id="jj-instock-checkbox">
+            <span class="jj-toggle-custom"></span>
+            <span class="jj-toggle-text" style="display:inline !important;">In Stock Only</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 3. Brand -->
+      <div class="jj-filter-section">
+        <div class="jj-filter-section-label">Brand</div>
+        <div class="jj-vendor-scroll-row" id="jj-vendor-scroll-row">
+          <button type="button" class="jj-vendor-chip selected" data-vendor="">All Brands</button>
+          {%- for _ven in shop.vendors -%}
+            {%- if _ven != blank -%}
+              <button type="button" class="jj-vendor-chip" data-vendor="{{ _ven | escape }}">{{ _ven }}</button>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      </div>
+
     </div>
   </div>
 </div>
@@ -593,14 +659,15 @@
       var mobileClose   = document.getElementById('jj-mobile-search-close');
       var filterRight   = document.getElementById('jj-filter-right');
 
-      var brandTrigger  = document.getElementById('jj-brand-trigger');
-      var brandPanel    = document.getElementById('jj-brand-panel');
-      var brandLabel    = document.getElementById('jj-brand-label');
-      var vendorChips   = document.querySelectorAll('.jj-vendor-chip');
+      var brandTrigger    = document.getElementById('jj-brand-trigger');
+      var brandPanel      = document.getElementById('jj-brand-panel');
+      var brandLabel      = document.getElementById('jj-brand-label');
+      var filterCountEl   = document.getElementById('jj-filter-count');
+      var vendorChips     = document.querySelectorAll('#jj-vendor-scroll-row .jj-vendor-chip');
+      var styleChips      = document.querySelectorAll('.jj-style-chip');
+      var conditionChips  = document.querySelectorAll('.jj-condition-chip');
 
       var sortSelect      = document.getElementById('jj-sort-select');
-      var conditionSelect = document.getElementById('jj-condition-select');
-      var conditionChip   = document.querySelector('.jj-condition-chip');
       var instockCB       = document.getElementById('jj-instock-checkbox');
       var clearBtn        = document.getElementById('jj-clear-filters-btn');
 
@@ -627,7 +694,7 @@
         setTimeout(revealCatalog, 3500);
       }
 
-      var state = { query: '', sort: 'random', condition: 'all', inStockOnly: false, selectedVendor: '', currentPage: 1 };
+      var state = { query: '', sort: 'random', style: 'all', condition: 'all', inStockOnly: false, selectedVendor: '', currentPage: 1 };
 
       function isPreOwnedProd(prod) {
         if (!prod || !prod.element) return false;
@@ -636,6 +703,54 @@
         if (attr === 'brand-new') return false;
         var meta = (prod.meta || '').toLowerCase();
         return /(?:^|\|)\s*(?:pre-?owned|pre owned|used|second-?hand)\s*(?:\||$)/i.test(meta);
+      }
+
+      function getProductStyle(prod) {
+        if (!prod || !prod.element) return 'other';
+        var titleEl = prod.element.querySelector('.title.dfg') || prod.element.querySelector('.text-block-4.title');
+        var title = (titleEl ? titleEl.textContent : prod.text || '').toLowerCase();
+        var meta = (prod.meta || '').toLowerCase();
+        var combined = title + ' | ' + meta;
+
+        // Priority order prevents compound names (e.g. "long sleeve tee", "denim jacket", "tracksuit set") from misclassifying
+        if (/\b(long\s*sleeve|longsleeve|l\/s)\b/i.test(combined)) return 'longsleeves';
+        if (/\b(jacket|coat|vest|puffer|parka|windbreaker|bomber|anorak|varsity|cardigan|blazer|overshirt)\b/i.test(combined)) return 'jackets';
+        if (/\b(tracksuit|sweatsuit|sweat\s*suit|2\s*piece\s*set|2\s*piece\s*suit|romper|onepiece|one\s*piece)\b/i.test(combined)) return 'sets';
+        if (/\b(hoodie|sweatshirt|crewneck|pullover|pull\s*over|zip[\s-]*up|zipup|fleece)\b/i.test(combined)) return 'hoodies';
+        if (/\b(tee|t-shirt|tshirt|shirt|polo|jersey|tank|flannel|button[\s-]*up)\b/i.test(combined)) return 'shirts';
+        if (/\b(jean|jeans|pant|pants|denim|cargo|jogger|sweatpant|sweatpants|trouser|short|shorts|chino|mx1|trashers)\b/i.test(combined)) return 'pants';
+        if (/\b(hat|cap|trucker|beanie|bag|backpack|belt|wallet|sock|socks|sunglasses|glasses|scarf|glove|keychain|mask|watch|chain|bracelet|ring|duffle|tote|crossbody|pouch|accessor)\b/i.test(combined)) return 'accessories';
+        if (/\b(shoe|shoes|sneaker|sneakers|footwear|jordan|dunk|yeezy|air\s*max|air\s*force|af1|foam|slide|clog|boot|boots|runner|trainer|990|2002r|550|9060|retro|loafer|mule|sandal|ugg|timberland|old\s*skool|speed\s*trainer)\b/i.test(combined) || /\|(4|4\.5|5|5\.5|6|6\.5|7|7\.5|8|8\.5|9|9\.5|10|10\.5|11|11\.5|12|12\.5|13|14)(\||$)/.test(meta)) return 'shoes';
+        return 'other';
+      }
+
+      function syncFilterUI() {
+        styleChips.forEach(function(c) {
+          c.classList.toggle('selected', (c.getAttribute('data-style') || 'all') === state.style);
+        });
+        conditionChips.forEach(function(c) {
+          c.classList.toggle('selected', (c.getAttribute('data-condition') || 'all') === state.condition);
+        });
+        vendorChips.forEach(function(c) {
+          var v = c.getAttribute('data-vendor') || '';
+          if (!state.selectedVendor) c.classList.toggle('selected', v === '');
+          else c.classList.toggle('selected', v.toLowerCase() === state.selectedVendor.toLowerCase());
+        });
+        if (instockCB) instockCB.checked = !!state.inStockOnly;
+
+        var count = 0;
+        if (state.style !== 'all') count++;
+        if (state.condition !== 'all') count++;
+        if (state.selectedVendor) count++;
+        if (state.inStockOnly) count++;
+
+        if (filterCountEl) {
+          filterCountEl.textContent = count;
+          filterCountEl.style.display = count > 0 ? 'inline-flex' : 'none';
+        }
+        if (brandLabel) {
+          brandLabel.textContent = state.selectedVendor ? state.selectedVendor : 'Browse & Filter';
+        }
       }
 
       var allProductsHTML = null;
@@ -851,7 +966,7 @@
         revealCatalog();
 
         if (clearBtn) {
-          var hasActive = state.selectedVendor || state.condition !== 'all' || state.inStockOnly || (state.sort !== 'random' && state.sort !== 'default') || state.query;
+          var hasActive = state.selectedVendor || state.style !== 'all' || state.condition !== 'all' || state.inStockOnly || (state.sort !== 'random' && state.sort !== 'default') || state.query;
           clearBtn.style.display = hasActive ? 'inline-block' : 'none';
         }
       }
@@ -1039,7 +1154,10 @@
             });
           }
 
-          // 3.5 Filter by Condition
+          // 3.5 Filter by Style & Condition
+          if (state.style && state.style !== 'all') {
+            filtered = filtered.filter(function(prod) { return getProductStyle(prod) === state.style; });
+          }
           if (state.condition === 'pre-owned') {
             filtered = filtered.filter(function(prod) { return isPreOwnedProd(prod); });
           } else if (state.condition === 'brand-new') {
@@ -1173,101 +1291,68 @@
         });
       }
 
-      // ── Vendor chips ───────────────────────────────────────────
-      vendorChips.forEach(function(chip) {
-        if (chip.classList.contains('jj-condition-chip')) return;
-        chip.addEventListener('click', function(e) {
-          e.stopPropagation();
-          var v = this.getAttribute('data-vendor') || '';
-          
-          vendorChips.forEach(function(c) { c.classList.remove('selected'); });
-
-          if (!v || state.selectedVendor === v) {
-            state.selectedVendor = '';
-            if (brandLabel) brandLabel.textContent = 'Browse by Brand';
-            if (!v) this.classList.add('selected');
-          } else {
-            state.selectedVendor = v;
-            this.classList.add('selected');
-            if (brandLabel) brandLabel.textContent = v;
-          }
-
-          state.currentPage = 1;
-
-          // Update URL without page reload
-          var params = new URLSearchParams(window.location.search);
-          if (state.selectedVendor) {
-            params.set('filter.p.vendor', state.selectedVendor);
-          } else {
-            params.delete('filter.p.vendor');
-            params.delete('vendor');
-          }
-          params.delete('page');
-          var newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + (params.toString() ? "?" + params.toString() : "");
-          window.history.pushState({ path: newUrl }, '', newUrl);
-
-          // Apply filters client-side instantly!
-          applyFilters();
-
-          // Automatically minimise the brand panel back into the filter!
-          if (brandPanel) brandPanel.classList.remove('open');
-          if (brandTrigger) brandTrigger.classList.remove('active');
-        });
-      });
-
-      // ── Condition Select & Chip ────────────────────────────────
-      function setConditionFilter(cond) {
-        state.condition = cond || 'all';
-        state.currentPage = 1;
-        if (conditionSelect) conditionSelect.value = state.condition;
-        if (conditionChip) {
-          if (state.condition === 'pre-owned') conditionChip.classList.add('selected');
-          else conditionChip.classList.remove('selected');
-        }
+      function pushFilterUrl() {
         var params = new URLSearchParams(window.location.search);
-        if (state.condition !== 'all') {
-          params.set('condition', state.condition);
-        } else {
-          params.delete('condition');
-        }
+        if (state.selectedVendor) params.set('filter.p.vendor', state.selectedVendor);
+        else { params.delete('filter.p.vendor'); params.delete('vendor'); }
+        if (state.style && state.style !== 'all') params.set('style', state.style);
+        else params.delete('style');
+        if (state.condition && state.condition !== 'all') params.set('condition', state.condition);
+        else params.delete('condition');
+        if (state.inStockOnly) params.set('filter.v.availability', '1');
+        else params.delete('filter.v.availability');
+        if (state.sort !== 'random' && state.sort !== 'default') params.set('sort_by', state.sort);
+        else params.delete('sort_by');
         params.delete('page');
         var newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + (params.toString() ? "?" + params.toString() : "");
         window.history.pushState({ path: newUrl }, '', newUrl);
-        applyFilters();
       }
 
-      if (conditionSelect) {
-        conditionSelect.addEventListener('change', function() {
-          setConditionFilter(this.value);
-        });
-      }
-
-      if (conditionChip) {
-        conditionChip.addEventListener('click', function(e) {
+      // ── Vendor chips ───────────────────────────────────────────
+      vendorChips.forEach(function(chip) {
+        chip.addEventListener('click', function(e) {
           e.stopPropagation();
-          var nextCond = state.condition === 'pre-owned' ? 'all' : 'pre-owned';
-          setConditionFilter(nextCond);
-          if (brandPanel) brandPanel.classList.remove('open');
-          if (brandTrigger) brandTrigger.classList.remove('active');
+          var v = this.getAttribute('data-vendor') || '';
+          state.selectedVendor = (!v || state.selectedVendor === v) ? '' : v;
+          state.currentPage = 1;
+          syncFilterUI();
+          pushFilterUrl();
+          applyFilters();
         });
-      }
+      });
+
+      // ── Style chips ────────────────────────────────────────────
+      styleChips.forEach(function(chip) {
+        chip.addEventListener('click', function(e) {
+          e.stopPropagation();
+          var st = this.getAttribute('data-style') || 'all';
+          state.style = (st === 'all' || state.style === st) ? 'all' : st;
+          state.currentPage = 1;
+          syncFilterUI();
+          pushFilterUrl();
+          applyFilters();
+        });
+      });
+
+      // ── Condition chips ────────────────────────────────────────
+      conditionChips.forEach(function(chip) {
+        chip.addEventListener('click', function(e) {
+          e.stopPropagation();
+          var cond = this.getAttribute('data-condition') || 'all';
+          state.condition = (cond === 'all' || state.condition === cond) ? 'all' : cond;
+          state.currentPage = 1;
+          syncFilterUI();
+          pushFilterUrl();
+          applyFilters();
+        });
+      });
 
       // ── Sort Select ────────────────────────────────────────────
       if (sortSelect) {
         sortSelect.addEventListener('change', function() {
           state.sort = this.value;
           state.currentPage = 1;
-          
-          var params = new URLSearchParams(window.location.search);
-          if (state.sort !== 'random' && state.sort !== 'default') {
-            params.set('sort_by', state.sort);
-          } else {
-            params.delete('sort_by');
-          }
-          params.delete('page');
-          var newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + (params.toString() ? "?" + params.toString() : "");
-          window.history.pushState({ path: newUrl }, '', newUrl);
-
+          pushFilterUrl();
           applyFilters();
         });
       }
@@ -1277,17 +1362,8 @@
         instockCB.addEventListener('change', function() {
           state.inStockOnly = this.checked;
           state.currentPage = 1;
-
-          var params = new URLSearchParams(window.location.search);
-          if (state.inStockOnly) {
-            params.set('filter.v.availability', '1');
-          } else {
-            params.delete('filter.v.availability');
-          }
-          params.delete('page');
-          var newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + (params.toString() ? "?" + params.toString() : "");
-          window.history.pushState({ path: newUrl }, '', newUrl);
-
+          syncFilterUI();
+          pushFilterUrl();
           applyFilters();
         });
       }
@@ -1297,6 +1373,7 @@
         clearBtn.addEventListener('click', function() {
           state.query = '';
           state.selectedVendor = '';
+          state.style = 'all';
           state.condition = 'all';
           state.inStockOnly = false;
           state.sort = 'random';
@@ -1306,12 +1383,8 @@
 
           if (desktopInput) desktopInput.value = '';
           if (mobileInput) mobileInput.value = '';
-          if (instockCB) instockCB.checked = false;
-          if (conditionSelect) conditionSelect.value = 'all';
           if (sortSelect) sortSelect.value = 'random';
-          if (brandLabel) brandLabel.textContent = 'Browse by Brand';
-
-          vendorChips.forEach(function(c) { c.classList.remove('selected'); });
+          syncFilterUI();
 
           var newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname;
           window.history.pushState({ path: newUrl }, '', newUrl);
@@ -1331,6 +1404,7 @@
         var v = params.get('filter.p.vendor') || params.get('vendor') || '';
         var q = params.get('q') || '';
         var i = params.get('filter.v.availability') === '1';
+        var st = (params.get('style') || 'all').toLowerCase();
         var cond = (params.get('condition') || 'all').toLowerCase();
         if (cond !== 'pre-owned' && cond !== 'brand-new') cond = 'all';
 
@@ -1339,26 +1413,13 @@
         state.selectedVendor = v;
         state.query = q;
         state.inStockOnly = i;
+        state.style = st;
         state.condition = cond;
 
         if (sortSelect) sortSelect.value = s;
-        if (conditionSelect) conditionSelect.value = cond;
         if (desktopInput) desktopInput.value = q;
         if (mobileInput) mobileInput.value = q;
-        if (instockCB) instockCB.checked = i;
-        if (brandLabel) brandLabel.textContent = v || 'Browse by Brand';
-        vendorChips.forEach(function(c) {
-          if (c.classList.contains('jj-condition-chip')) {
-            if (cond === 'pre-owned') c.classList.add('selected');
-            else c.classList.remove('selected');
-            return;
-          }
-          if ((c.getAttribute('data-vendor') || '').toLowerCase() === v.toLowerCase() && v) {
-            c.classList.add('selected');
-          } else {
-            c.classList.remove('selected');
-          }
-        });
+        syncFilterUI();
 
         applyFilters();
       });
@@ -1367,51 +1428,25 @@
       try {
         var params = new URLSearchParams(window.location.search);
         
-        // Page
         var up = params.get('page');
         if (up) state.currentPage = parseInt(up, 10) || 1;
 
-        // Vendor/Brand
         var uv = params.get('filter.p.vendor') || params.get('vendor');
-        if (uv) {
-          state.selectedVendor = decodeURIComponent(uv).trim();
-          vendorChips.forEach(function(c) {
-            if ((c.getAttribute('data-vendor') || '').toLowerCase() === state.selectedVendor.toLowerCase()) {
-              c.classList.add('selected');
-            }
-          });
-          if (brandLabel) brandLabel.textContent = state.selectedVendor;
-        }
+        if (uv) state.selectedVendor = decodeURIComponent(uv).trim();
 
-        // Condition
+        var ust = (params.get('style') || '').toLowerCase().trim();
+        if (ust) state.style = ust;
+
         var ucond = (params.get('condition') || '').toLowerCase().trim();
-        if (ucond === 'preowned' || ucond === 'pre-owned' || ucond === 'used') {
-          state.condition = 'pre-owned';
-          if (conditionSelect) conditionSelect.value = 'pre-owned';
-          if (conditionChip) conditionChip.classList.add('selected');
-        } else if (ucond === 'brand-new' || ucond === 'new') {
-          state.condition = 'brand-new';
-          if (conditionSelect) conditionSelect.value = 'brand-new';
-        }
+        if (ucond === 'preowned' || ucond === 'pre-owned' || ucond === 'used') state.condition = 'pre-owned';
+        else if (ucond === 'brand-new' || ucond === 'new') state.condition = 'brand-new';
 
-        // In Stock
-        var ui = params.get('filter.v.availability');
-        if (ui === '1') {
-          state.inStockOnly = true;
-          if (instockCB) instockCB.checked = true;
-        }
+        if (params.get('filter.v.availability') === '1') state.inStockOnly = true;
 
-        // Sort
         var us = params.get('sort_by');
-        if (us) {
-          state.sort = us;
-          if (sortSelect) sortSelect.value = us;
-        } else {
-          state.sort = 'random';
-          if (sortSelect) sortSelect.value = 'random';
-        }
+        state.sort = us || 'random';
+        if (sortSelect) sortSelect.value = state.sort;
 
-        // Search Query
         var uq = params.get('q');
         if (uq) {
           state.query = uq;
@@ -1419,7 +1454,7 @@
           if (mobileInput) mobileInput.value = uq;
         }
 
-        // Run client-side filter engine automatically on load
+        syncFilterUI();
         applyFilters();
       } catch(e) {
         console.error('Filter init error:', e);

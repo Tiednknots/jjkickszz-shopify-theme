@@ -198,15 +198,32 @@
                 {%- endunless -%}
                 {%- render 'menu-error', menu: "header" -%}
                 <div class="jj-nav-brands-wrap">
+                  <button type="button" id="jj-nav-styles-toggle" class="custom-transition-link _1 w-nav-link jj-nav-brands-toggle" aria-expanded="false">
+                    <span>Browse by Style</span>
+                    <svg class="jj-nav-brands-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                  </button>
+                  <div id="jj-nav-styles-list" class="jj-nav-brands-list">
+                    <a href="{{ pages['shop'].url | default: '/pages/shop' }}" class="jj-nav-brand-chip">All Styles</a>
+                    <a href="{{ pages['shop'].url | default: '/pages/shop' }}?style=shoes" class="jj-nav-brand-chip">Shoes &amp; Sneakers</a>
+                    <a href="{{ pages['shop'].url | default: '/pages/shop' }}?style=shirts" class="jj-nav-brand-chip">Shirts &amp; Tees</a>
+                    <a href="{{ pages['shop'].url | default: '/pages/shop' }}?style=longsleeves" class="jj-nav-brand-chip">Longsleeves</a>
+                    <a href="{{ pages['shop'].url | default: '/pages/shop' }}?style=hoodies" class="jj-nav-brand-chip">Hoodies &amp; Sweatshirts</a>
+                    <a href="{{ pages['shop'].url | default: '/pages/shop' }}?style=jackets" class="jj-nav-brand-chip">Jackets &amp; Outerwear</a>
+                    <a href="{{ pages['shop'].url | default: '/pages/shop' }}?style=pants" class="jj-nav-brand-chip">Pants &amp; Jeans</a>
+                    <a href="{{ pages['shop'].url | default: '/pages/shop' }}?style=sets" class="jj-nav-brand-chip">Sets &amp; Tracksuits</a>
+                    <a href="{{ pages['shop'].url | default: '/pages/shop' }}?style=accessories" class="jj-nav-brand-chip">Hats &amp; Accessories</a>
+                  </div>
+                </div>
+                <div class="jj-nav-brands-wrap">
                   <button type="button" id="jj-nav-brands-toggle" class="custom-transition-link _1 w-nav-link jj-nav-brands-toggle" aria-expanded="false">
                     <span>Browse by Brand</span>
                     <svg class="jj-nav-brands-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
                   </button>
                   <div id="jj-nav-brands-list" class="jj-nav-brands-list">
-                    <a href="{{ pages['shop'].url | default: '/collections/all' }}" class="jj-nav-brand-chip">All Brands</a>
+                    <a href="{{ pages['shop'].url | default: '/pages/shop' }}" class="jj-nav-brand-chip">All Brands</a>
                     {%- for _ven in shop.vendors -%}
                       {%- if _ven != blank -%}
-                        <a href="{{ pages['shop'].url | default: '/collections/all' }}?vendor={{ _ven | url_escape }}" class="jj-nav-brand-chip">{{ _ven }}</a>
+                        <a href="{{ pages['shop'].url | default: '/pages/shop' }}?vendor={{ _ven | url_escape }}" class="jj-nav-brand-chip">{{ _ven }}</a>
                       {%- endif -%}
                     {%- endfor -%}
                   </div>
@@ -225,16 +242,27 @@
             </nav>
             <script>
               (function() {
-                var toggle = document.getElementById('jj-nav-brands-toggle');
-                var list = document.getElementById('jj-nav-brands-list');
-                if (toggle && list) {
-                  toggle.addEventListener('click', function(e) {
+                var pairs = [
+                  { btn: document.getElementById('jj-nav-styles-toggle'), list: document.getElementById('jj-nav-styles-list') },
+                  { btn: document.getElementById('jj-nav-brands-toggle'), list: document.getElementById('jj-nav-brands-list') }
+                ];
+                pairs.forEach(function(pair, idx) {
+                  if (!pair.btn || !pair.list) return;
+                  pair.btn.addEventListener('click', function(e) {
                     e.preventDefault();
                     e.stopPropagation();
-                    var isOpen = list.classList.toggle('open');
-                    toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                    var isOpen = pair.list.classList.toggle('open');
+                    pair.btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                    if (isOpen) {
+                      pairs.forEach(function(other, oIdx) {
+                        if (oIdx !== idx && other.btn && other.list) {
+                          other.list.classList.remove('open');
+                          other.btn.setAttribute('aria-expanded', 'false');
+                        }
+                      });
+                    }
                   });
-                }
+                });
               })();
             </script>
           </div>
