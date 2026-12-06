@@ -61,7 +61,8 @@
     transition: none !important;
   }
 
-  #col-grid-{{ section.id }} .collection-list-2.custom-grid-list .collection-item-2 {
+  #col-grid-{{ section.id }} .collection-list-2.custom-grid-list .collection-item-2,
+  #col-grid-{{ section.id }} .collection-list-2.custom-grid-list .jj-nd-card {
     {%- if section.settings.desktop_columns == 2 -%}
       flex: 0 0 calc(50% - 10px) !important;
       width: calc(50% - 10px) !important;
@@ -77,7 +78,8 @@
   }
 
   @media (max-width: 991px) and (min-width: 768px) {
-    #col-grid-{{ section.id }} .collection-list-2.custom-grid-list .collection-item-2 {
+    #col-grid-{{ section.id }} .collection-list-2.custom-grid-list .collection-item-2,
+    #col-grid-{{ section.id }} .collection-list-2.custom-grid-list .jj-nd-card {
       flex: 0 0 calc(33.333% - 14px) !important;
       width: calc(33.333% - 14px) !important;
     }
@@ -101,16 +103,18 @@
       padding-left: 15px !important;
       padding-right: 15px !important;
     }
-    #col-grid-{{ section.id }} .collection-list-2.custom-grid-list.grid-wrap .collection-item-2 {
+    #col-grid-{{ section.id }} .collection-list-2.custom-grid-list.grid-wrap .collection-item-2,
+    #col-grid-{{ section.id }} .collection-list-2.custom-grid-list.grid-wrap .jj-nd-card {
       flex: 0 0 calc(50% - 6px) !important;
       width: calc(50% - 6px) !important;
       min-width: 0 !important;
       max-width: calc(50% - 6px) !important;
       margin: 0 !important;
     }
-    #col-grid-{{ section.id }} .collection-list-2.custom-grid-list.grid-wrap .home-custom-img-wrap {
-      height: 190px !important;
-      max-height: 190px !important;
+    #col-grid-{{ section.id }} .collection-list-2.custom-grid-list.grid-wrap .home-custom-img-wrap,
+    #col-grid-{{ section.id }} .collection-list-2.custom-grid-list.grid-wrap .jj-nd-card-media {
+      height: 215px !important;
+      max-height: 215px !important;
     }
 
     /* 1x1 Horizontal Scroll option */
@@ -119,17 +123,18 @@
       flex-wrap: nowrap !important;
       overflow-x: auto !important;
       overflow-y: hidden !important;
-      gap: 10px !important;
-      scroll-snap-type: x proximity !important;
+      gap: 12px !important;
+      scroll-snap-type: x mandatory !important;
       touch-action: pan-x pan-y !important;
-      padding: 0.75rem 15px !important;
+      padding: 4px 16px 14px !important;
       -webkit-overflow-scrolling: touch !important;
     }
-    #col-grid-{{ section.id }} .collection-list-2.custom-grid-list.scroll-1x1 .collection-item-2 {
-      flex: 0 0 195px !important;
-      width: 195px !important;
-      min-width: 195px !important;
-      max-width: 195px !important;
+    #col-grid-{{ section.id }} .collection-list-2.custom-grid-list.scroll-1x1 .collection-item-2,
+    #col-grid-{{ section.id }} .collection-list-2.custom-grid-list.scroll-1x1 .jj-nd-card {
+      flex: 0 0 clamp(224px, 66vw, 258px) !important;
+      width: clamp(224px, 66vw, 258px) !important;
+      min-width: clamp(224px, 66vw, 258px) !important;
+      max-width: clamp(224px, 66vw, 258px) !important;
       scroll-snap-align: start !important;
       margin: 0 !important;
     }
@@ -141,17 +146,18 @@
       grid-auto-flow: column !important;
       overflow-x: auto !important;
       overflow-y: hidden !important;
-      grid-column-gap: 10px !important;
+      grid-column-gap: 12px !important;
       grid-row-gap: 12px !important;
       scroll-snap-type: x proximity !important;
       touch-action: pan-x pan-y !important;
-      padding: 0.75rem 15px !important;
+      padding: 4px 16px 14px !important;
       -webkit-overflow-scrolling: touch !important;
     }
-    #col-grid-{{ section.id }} .collection-list-2.custom-grid-list.scroll-2x2 .collection-item-2 {
-      width: 210px !important;
-      min-width: 210px !important;
-      max-width: 210px !important;
+    #col-grid-{{ section.id }} .collection-list-2.custom-grid-list.scroll-2x2 .collection-item-2,
+    #col-grid-{{ section.id }} .collection-list-2.custom-grid-list.scroll-2x2 .jj-nd-card {
+      width: clamp(224px, 66vw, 258px) !important;
+      min-width: clamp(224px, 66vw, 258px) !important;
+      max-width: clamp(224px, 66vw, 258px) !important;
       flex: none !important;
       scroll-snap-align: start !important;
       margin: 0 !important;
@@ -177,23 +183,7 @@
         <div role="list" class="collection-list-2 {% unless section.settings.mobile_layout == 'grid-wrap' %}contents-of-scroll {% endunless %}home-custom-grid w-dyn-items custom-grid-list {{ section.settings.mobile_layout }}">
           {%- for item in collection.products limit: section.settings.limit -%}
             {%- if item.handle == 'shipping-insurance' or item.title contains 'Insurance' -%}{%- continue -%}{%- endif -%}
-            <div role="listitem" class="collection-item-2 w-dyn-item" data-condition="{% render 'jj-condition-badge', product: item, mode: 'attr' %}">
-              <a href="{{ item.url }}" class="link-block-2 w-inline-block">
-                <div class="div-block-15 home-custom-img-wrap {% unless item.available %}jj-sold-out-card{% endunless %}">
-                  <img loading="lazy" src="{{ item.featured_image | img_url: '600x' }}" alt="{{ item.featured_image.alt }}" class="image-6 home-custom-img" data-commerce-type="variation-image" srcset="{{ item.featured_image | img_url: '1920x' }} 1920w,{{ item.featured_image | img_url: '1600x' }} 1600w,{{ item.featured_image | img_url: '1366x' }} 1366w,{{ item.featured_image | img_url: '1024x' }} 1024w,{{ item.featured_image | img_url: '768x' }} 768w,{{ item.featured_image | img_url: '640x' }} 640w">
-                  <div class="link-overlay bs">{{ item.vendor }}</div>
-                  {%- unless item.available -%}<div class="jj-sold-out-badge">SOLD OUT</div>{%- endunless -%}{%- render 'jj-condition-badge', product: item -%}
-                </div>
-                <div class="text-block-4 title">{{ item.title }}</div>
-                <div data-commerce-type="variation-price" class="text-block-779">{{ item.price | money }}</div>
-                <div class="div-block-1163">
-                  <div class="text-block-4 asd">Sizes :</div>
-                  <div class="size-contents">
-                    {%- assign _avail_count = 0 -%}{%- for _sv in item.variants -%}{%- if _sv.inventory_quantity > 0 or _sv.inventory_policy == 'continue' -%}{%- assign _avail_count = _avail_count | plus: 1 -%}{%- endif -%}{%- endfor -%}{%- if _avail_count > 3 -%}<div class="text-block-4 asd sizes-variants">Multiple Sizes</div>{%- else -%}{%- for _sv in item.variants -%}{%- if _sv.inventory_quantity > 0 or _sv.inventory_policy == 'continue' -%}{%- assign _sl = _sv.title | strip -%}{%- assign _sl_down = _sl | downcase -%}{%- if _sl_down contains 'xxxl' or _sl_down contains '3xl' -%}{%- assign _sl = '3XL' -%}{%- elsif _sl_down contains 'xxl' or _sl_down contains '2xl' or _sl_down contains 'xx-large' or _sl_down contains 'xx large' or _sl_down == 'xxlarge' -%}{%- assign _sl = 'XXL' -%}{%- elsif _sl_down contains 'xl' or _sl_down contains 'x-large' or _sl_down contains 'x large' or _sl_down == 'xlarge' -%}{%- assign _sl = 'XL' -%}{%- elsif _sl_down contains 'small' or _sl_down == 's' -%}{%- assign _sl = 'S' -%}{%- elsif _sl_down contains 'medium' or _sl_down == 'm' -%}{%- assign _sl = 'M' -%}{%- elsif _sl_down contains 'large' or _sl_down == 'l' -%}{%- assign _sl = 'L' -%}{%- elsif _sl_down contains 'one size' or _sl_down contains 'onesize' or _sl_down contains 'osfm' or _sl_down contains 'os' -%}{%- assign _sl = 'O/S' -%}{%- endif -%}<div class="text-block-4 asd sizes-variants">{{ _sl }}</div>{%- endif -%}{%- endfor -%}{%- endif -%}
-                  </div>
-                </div>
-              </a>
-            </div>
+            {%- render 'jj-nd-product-card', item: item -%}
           {%- endfor -%}
         </div>
       </div>

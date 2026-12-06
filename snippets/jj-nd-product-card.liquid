@@ -1,0 +1,24 @@
+{%- comment -%}
+  Shared editorial product card used by New Drops and Featured Products sections.
+  Expects: item (Shopify product object)
+{%- endcomment -%}
+<div role="listitem" class="jj-nd-card" data-vendor="{{ item.vendor | escape }}" data-condition="{% render 'jj-condition-badge', product: item, mode: 'attr' %}">
+  <a href="{{ item.url }}" class="jj-nd-card-link" draggable="false">
+    <div class="jj-nd-card-media {% unless item.available %}jj-sold-out-card{% endunless %}">
+      <img loading="lazy" decoding="async" draggable="false" src="{{ item.featured_image | img_url: '720x' }}" alt="{{ item.featured_image.alt | default: item.title | escape }}" class="jj-nd-card-img" data-commerce-type="variation-image" srcset="{{ item.featured_image | img_url: '1024x' }} 1024w,{{ item.featured_image | img_url: '768x' }} 768w,{{ item.featured_image | img_url: '640x' }} 640w,{{ item.featured_image | img_url: '480x' }} 480w" sizes="(max-width: 767px) 260px, (max-width: 1023px) 260px, 330px">
+      {%- unless item.available -%}<div class="jj-sold-out-badge">SOLD OUT</div>{%- endunless -%}{%- render 'jj-condition-badge', product: item -%}
+    </div>
+    <div class="jj-nd-card-body">
+      <div class="jj-nd-card-top">
+        <div class="jj-nd-card-vendor">{{ item.vendor }}</div>
+        <div class="jj-nd-card-title">{{ item.title }}</div>
+      </div>
+      <div class="jj-nd-card-meta">
+        <div data-commerce-type="variation-price" class="jj-nd-card-price">{{ item.price | money }}</div>
+        <div class="jj-nd-card-sizes">
+          {%- assign _avail_count = 0 -%}{%- for _sv in item.variants -%}{%- if _sv.inventory_quantity > 0 or _sv.inventory_policy == 'continue' -%}{%- assign _avail_count = _avail_count | plus: 1 -%}{%- endif -%}{%- endfor -%}{%- if _avail_count > 3 -%}<span class="jj-nd-size-pill sizes-variants">Multiple Sizes</span>{%- else -%}{%- for _sv in item.variants -%}{%- if _sv.inventory_quantity > 0 or _sv.inventory_policy == 'continue' -%}{%- assign _sl = _sv.title | strip -%}{%- assign _sl_down = _sl | downcase -%}{%- if _sl_down contains 'xxxl' or _sl_down contains '3xl' -%}{%- assign _sl = '3XL' -%}{%- elsif _sl_down contains 'xxl' or _sl_down contains '2xl' or _sl_down contains 'xx-large' or _sl_down contains 'xx large' or _sl_down == 'xxlarge' -%}{%- assign _sl = 'XXL' -%}{%- elsif _sl_down contains 'xl' or _sl_down contains 'x-large' or _sl_down contains 'x large' or _sl_down == 'xlarge' -%}{%- assign _sl = 'XL' -%}{%- elsif _sl_down contains 'xs' or _sl_down contains 'xsmall' or _sl_down contains 'x-small' or _sl_down contains 'extra small' or _sl_down == 'xs' -%}{%- assign _sl = 'XS' -%}{%- elsif _sl_down contains 'small' or _sl_down == 's' -%}{%- assign _sl = 'S' -%}{%- elsif _sl_down contains 'medium' or _sl_down == 'm' -%}{%- assign _sl = 'M' -%}{%- elsif _sl_down contains 'large' or _sl_down == 'l' -%}{%- assign _sl = 'L' -%}{%- elsif _sl_down contains 'one size' or _sl_down contains 'onesize' or _sl_down contains 'osfm' or _sl_down contains 'os' -%}{%- assign _sl = 'O/S' -%}{%- endif -%}<span class="jj-nd-size-pill sizes-variants">{{ _sl }}</span>{%- endif -%}{%- endfor -%}{%- endif -%}
+        </div>
+      </div>
+    </div>
+  </a>
+</div>
