@@ -1,8 +1,8 @@
 {%- assign fallback_img = section.settings.background_image -%}
-{%- if fallback_img == nil -%}
-  {%- assign fallback_img_url = 'First-Frame-JJ.png' | asset_url -%}
-{%- else -%}
+{%- if fallback_img != nil -%}
   {%- assign fallback_img_url = fallback_img | img_url: '1920x' -%}
+{%- else -%}
+  {%- assign fallback_img_url = '' -%}
 {%- endif -%}
 
           <div class="section-background-contents">
@@ -10,12 +10,12 @@
             <div class="background-overlay"></div>
             {%- if section.settings.video_file != blank -%}
               <div class="jj-hero-video-wrapper">
-                <img src="{{ fallback_img_url }}" class="jj-hero-video-fallback" alt="Hero Fallback" loading="eager" fetchpriority="high">
+                {%- if fallback_img_url != blank -%}<img src="{{ fallback_img_url }}" class="jj-hero-video-fallback" alt="Hero Fallback" loading="eager" fetchpriority="high">{%- endif -%}
                 {{ section.settings.video_file | video_tag: autoplay: true, loop: true, muted: true, controls: false, playsinline: true, class: 'jj-hero-video' }}
               </div>
             {%- elsif section.settings.video_url != blank -%}
               <div class="jj-hero-video-wrapper">
-                <img src="{{ fallback_img_url }}" class="jj-hero-video-fallback" alt="Hero Fallback" loading="eager" fetchpriority="high">
+                {%- if fallback_img_url != blank -%}<img src="{{ fallback_img_url }}" class="jj-hero-video-fallback" alt="Hero Fallback" loading="eager" fetchpriority="high">{%- endif -%}
                 <video autoplay loop muted playsinline class="jj-hero-video" crossorigin="anonymous">
                   <source src="{{ section.settings.video_url }}" type="video/mp4">
                 </video>
